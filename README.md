@@ -70,13 +70,15 @@
 `cmake -DCMAKE_BUILD_TYPE=Release -DUNLIMITED=ON ..`
 
 `CMAKE_BUILD_TYPE` выбирает тип сборки Release (включает оптимизации различные)
+
 `UNLIMITED` использует указывает тестам, что не нужно смотреть на время работы и расход памяти
 
 `cmake -DCMAKE_BUILD_TYPE=Release -DUNLIMITED=OFF ..` -- проверяем на скорость и памятью
 
 `cmake -DCMAKE_C_COMPILER=clang -DENABLE_ASAN=true -DUNLIMITED=ON ..` -- проверяем работу с памятью
 
-`CMAKE_C_COMPILER` - выбор компилятора, явно указываем clang, т.к. он умеет в address sanitizer (в некоторых сборках gcc тоже бывает)
-`ENABLE_ASAN` - включаем адрес санитайзер для поиска ошибок с памятью (не почистили память, вззяли слишком много, залезли за край)
+`CMAKE_C_COMPILER` - выбор компилятора, явно указываем clang, т.к. он умеет в address sanitizer (в некоторых версиях gcc тоже бывает)
+
+`ENABLE_ASAN` - включаем адрес санитайзер для поиска ошибок с памятью (не почистили память, взяли слишком много, залезли за край)
 
 `cmake -DCMAKE_C_COMPILER=clang -DENABLE_USAN=true -DUNLIMITED=ON ..` -- проверяем undefined behavior
