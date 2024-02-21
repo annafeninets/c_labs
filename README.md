@@ -74,7 +74,7 @@
 
 `cmake -DCMAKE_BUILD_TYPE=Release -DUNLIMITED=OFF ..` -- проверяем на скорость и памятью
 
-`make -DCMAKE_C_COMPILER=clang -DENABLE_ASAN=true -DUNLIMITED=ON ..` -- проверяем работу с памятью
+`cmake -DCMAKE_C_COMPILER=clang -DENABLE_ASAN=true -DUNLIMITED=ON ..` -- проверяем работу с памятью
 
 `CMAKE_C_COMPILER` - выбор компилятора, явно указываем clang, т.к. он умеет в address sanitizer (в некоторых сборках gcc тоже бывает)
 `ENABLE_ASAN` - включаем адрес санитайзер для поиска ошибок с памятью (не почистили память, вззяли слишком много, залезли за край)
