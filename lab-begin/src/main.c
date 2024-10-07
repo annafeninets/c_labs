@@ -1,26 +1,42 @@
+#include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
 
 int main() {
     int N;
-    if (scanf("%d", &N) == EOF || N < 1 || N > 10) {
-        printf("bad input\n");
-        return 0;
+    if (scanf("%d", &N) == 0) {
+        printf("bad input");
+        return EXIT_SUCCESS;
     }
-    int arr[N];
-    long long su = 0;
+    if (N < 1 || N > 10) {
+        printf("bad input");
+        return EXIT_SUCCESS;
+    }
+    long long int arr[N];
     for (int i = 0; i < N; i++) {
-        if (scanf("%d", &arr[i]) != 1) {
-            printf("bad input\n");
-            return 0;
+        if (scanf("%lli", &arr[i]) == EOF) {
+            printf("bad input");
+            return EXIT_SUCCESS;
         }
-        su += arr[i];
     }
-    if (su > INT_MAX || su < INT_MIN) {
-        printf("overflow\n");
-        return 0;
-
+    for (int i = 0; i < N; i++) {
+        if (arr[i] < INT_MIN || arr[i] > INT_MAX){
+            printf("bad input");
+            return EXIT_SUCCESS;
+        }
     }
-    printf("%lld\n", su);
-    return 0;
+    if ((int)(sizeof(arr) / sizeof(arr[0])) != N) {
+        printf("bad input");
+        return EXIT_SUCCESS;
+    }
+    long int sum = 0;
+    for (int i = 0; i < N; i++) {
+        sum += arr[i];
+    }
+    if (!(INT_MIN<=sum && sum<=INT_MAX)) {
+        printf("overflow");
+        return EXIT_SUCCESS;
+    }
+    printf("%li\n", sum);
+    return EXIT_SUCCESS;
 }
