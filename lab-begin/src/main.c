@@ -25,10 +25,6 @@ int main() {
             return EXIT_SUCCESS;
         }
     }
-    if ((int)(sizeof(arr) / sizeof(arr[0])) != N) {
-        printf("bad input");
-        return EXIT_SUCCESS;
-    }
     long int sum = 0;
     for (int i = 0; i < N; i++) {
         sum += arr[i];
