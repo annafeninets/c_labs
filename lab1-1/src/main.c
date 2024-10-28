@@ -54,6 +54,6 @@ int main() {
     }
     haystack[total_length] = '\0'; 
     rabin_karp_search(needle, haystack);
-    free(haystack);
+    //free(haystack);
     return 0;
 }
