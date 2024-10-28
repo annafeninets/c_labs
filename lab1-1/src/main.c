@@ -37,7 +37,7 @@ void rabin_karp_search(const char *pattern, const char *text) {
 }
 
 int main() {
-    char locale = setlocale(LC_ALL, "");
+    char *locale = setlocale(LC_ALL, "Rus");
     char haystack[BUFFERSIZE]={0};
     char needle[BUFFERSIZE]={0};
     if (fgets(needle,BUFFERSIZE, stdin) == NULL) {
