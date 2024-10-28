@@ -44,7 +44,7 @@ int main() {
     size_t needleLen = strlen(needle);
     needle[needleLen - 1] = '\0';
     needleLen--;
-    needle[strcspn(needle, "n")] = 0;
+    needle[strcspn(needle, "\n")] = 0;
     size_t total_length = 0;
     while (fgets(haystack + total_length, 10000 - total_length, stdin)) {
         total_length += strlen(haystack + total_length);
