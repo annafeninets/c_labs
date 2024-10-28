@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#include <locale.h>
 #define BASE 3
 #define BUFFERSIZE 256
 unsigned long long compute_hash(const char *str, int length) {
@@ -36,6 +37,7 @@ void rabin_karp_search(const char *pattern, const char *text) {
 }
 
 int main() {
+    char *locale = setlocale(LC_ALL, "");
     char haystack[BUFFERSIZE]={0};
     char needle[BUFFERSIZE]={0};
     if (fgets(needle,BUFFERSIZE, stdin) == NULL) {
