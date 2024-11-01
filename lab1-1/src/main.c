@@ -2,17 +2,16 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-#include <locale.h>
 #define BASE 3
 #define BUFFERSIZE 256
+
 unsigned long long compute_hash(const char *str, int length) {
     unsigned long long hash = 0;
     for (int i = 0; i < length; i++) {
-        hash += (str[i] % BASE) * (1ULL * pow(BASE, i));
+        hash += ((unsigned char)str[i] % BASE) * (1ULL * pow(BASE, i));
     }
     return hash;
 }
-
 void rabin_karp_search(const char *pattern, const char *text) {
     int m = strlen(pattern);
     int n = strlen(text);
@@ -37,7 +36,6 @@ void rabin_karp_search(const char *pattern, const char *text) {
 }
 
 int main() {
-    char locale = setlocale(LC_ALL, "Rus");
     char haystack[BUFFERSIZE]={0};
     char needle[BUFFERSIZE]={0};
     if (fgets(needle,BUFFERSIZE, stdin) == NULL) {
@@ -45,16 +43,15 @@ int main() {
     }
     size_t needleLen = strlen(needle);
     needle[needleLen - 1] = '\0';
-    needleLen--;
-    needle[strcspn(needle, "\n")] = 0;
+    needle[strcspn(needle, "n")] = 0;
     size_t total_length = 0;
-    while (fgets(haystack + total_length, 10000 - total_length, stdin)) {
+    while (fgets(haystack + total_length, BUFFERSIZE - total_length, stdin)) {
         total_length += strlen(haystack + total_length);
         if (haystack[total_length - 1] == '\n') {
-            break; 
+            break;
         }
     }
-    haystack[total_length] = '\0'; 
+    haystack[total_length] = '\0';
     rabin_karp_search(needle, haystack);
     return 0;
 }
