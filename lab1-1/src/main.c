@@ -1,17 +1,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <math.h>
 #define BASE 3
 #define BUFFERSIZE 256
+
+unsigned long long int_pow(int base, int exp) {
+    unsigned long long result = 1;
+    for (int i = 0; i < exp; i++) {
+        result *= base;
+    }
+    return result;
+}
 
 unsigned long long compute_hash(const char *str, int length) {
     unsigned long long hash = 0;
     for (int i = 0; i < length; i++) {
-        hash += ((unsigned char)str[i] % BASE) * (1ULL * pow(BASE, i));
+        hash += ((unsigned char)str[i] % BASE) * int_pow(BASE, i);
     }
     return hash;
 }
+
 void rabin_karp_search(const char *pattern, const char *text) {
     int m = strlen(pattern);
     int n = strlen(text);
@@ -26,9 +34,9 @@ void rabin_karp_search(const char *pattern, const char *text) {
             }
         }
         if (i < n - m) {
-            current_hash -= (text[i] % BASE) * (1ULL * pow(BASE, 0));
+            current_hash -= (text[i] % BASE) * int_pow(BASE, 0);
             current_hash /= BASE;
-            current_hash += (text[i + m] % BASE) * (1ULL * pow(BASE, m - 1));
+            current_hash += (text[i + m] % BASE) * int_pow(BASE, m - 1);
         }
     }
 
@@ -36,22 +44,26 @@ void rabin_karp_search(const char *pattern, const char *text) {
 }
 
 int main() {
-    char haystack[BUFFERSIZE]={0};
-    char needle[BUFFERSIZE]={0};
-    if (fgets(needle,BUFFERSIZE, stdin) == NULL) {
+    char haystack[BUFFERSIZE] = {0};
+    char needle[BUFFERSIZE] = {0};
+
+    if (fgets(needle, BUFFERSIZE, stdin) == NULL) {
         return EXIT_FAILURE;
     }
     size_t needleLen = strlen(needle);
-    needle[needleLen - 1] = '\0';
-    needle[strcspn(needle, "n")] = 0;
+    if (needle[needleLen - 1] == '\n') {
+        needle[needleLen - 1] = '\0';
+    }
+
     size_t total_length = 0;
     while (fgets(haystack + total_length, BUFFERSIZE - total_length, stdin)) {
         total_length += strlen(haystack + total_length);
         if (haystack[total_length - 1] == '\n') {
+            haystack[total_length - 1] = '\0';
             break;
         }
     }
-    haystack[total_length] = '\0';
+
     rabin_karp_search(needle, haystack);
     return 0;
 }
