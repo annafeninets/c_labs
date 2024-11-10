@@ -25,12 +25,18 @@ void rabin_karp_search(const char *pattern, const char *text) {
     int n = strlen(text);
     unsigned long long pattern_hash = compute_hash(pattern, m);
     unsigned long long current_hash = compute_hash(text, m);
-    printf("%llu", pattern_hash);
+
     for (int i = 0; i <= n - m; i++) {
         if (current_hash == pattern_hash) {
+            int match = 1;
             for (int j = 0; j < m; j++) {
-                int position = i + j + 1;
-                printf(" %d", position);
+                if (text[i + j] != pattern[j]) {
+                    match = 0;
+                    break;
+                }
+            }
+            if (match) {
+                printf("%d ", i);
             }
         }
         if (i < n - m) {
@@ -39,7 +45,6 @@ void rabin_karp_search(const char *pattern, const char *text) {
             current_hash += (text[i + m] % BASE) * int_pow(BASE, m - 1);
         }
     }
-
     printf("\n");
 }
 
