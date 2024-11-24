@@ -7,31 +7,21 @@ void swap(int* a, int* b) {
     *b = t;
 }
 
-void sift_down(int arr[], size_t start, size_t count) {
-    size_t st = start;
-    while ((2 * st + 1) < count) {
-        size_t i = 2 * st + 1; 
-        size_t sw_id = st; 
-        if (arr[sw_id] < arr[i]) sw_id = i; 
-        if (i + 1 < count && arr[sw_id] < arr[i + 1]) sw_id = i + 1; 
-        if (sw_id == st) return; 
-        swap(&arr[st], &arr[sw_id]); 
-        st = sw_id; 
+void sift_down(int *arr, int size, int root) {
+    for (int i = root+1; i < size; i++) {
+        if (arr[i] > arr[root]) {
+            swap(&arr[root], &arr[i]);
+        }
     }
 }
 
-void heapSort(int arr[], int n)
-{
-    for (int i = n / 2 - 1; i >= 0; i--){
-        sift_down(arr, n, i);
-    }
-    for (int i=n-1; i>=0; i--)
-    {
-        swap(&arr[0], &arr[i]);
+void heapSort(int *arr, int size) {
+    sift_down(arr, size, 0);
+    for (int i = size-1; i >= 0; i--) {
+        swap(&arr[i], &arr[0]);
         sift_down(arr, i, 0);
     }
 }
-
 int main() {
     int N;
     if (scanf("%d", &N) != 1) {
@@ -61,4 +51,3 @@ int main() {
     free(arr);
     return 0;
 }
-
