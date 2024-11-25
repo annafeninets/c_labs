@@ -8,7 +8,7 @@ void swap(int* a, int* b) {
 }
 
 void sift_down(int *arr, int size, int root) {
-    for (int i = root+1; i < size; i++) {
+        for (int i = root+1; i < size; i++) { 
         if (arr[i] > arr[root]) {
             swap(&arr[root], &arr[i]);
         }
@@ -16,10 +16,12 @@ void sift_down(int *arr, int size, int root) {
 }
 
 void heapSort(int *arr, int size) {
-    sift_down(arr, size, 0);
+    for(int j = size/2-1; j >= 0; j--) {
+        sift_down(arr, size, j); 
+    }
     for (int i = size-1; i >= 0; i--) {
-        swap(&arr[i], &arr[0]);
-        sift_down(arr, i, 0);
+        swap(&arr[i], &arr[0]); 
+        sift_down(arr, i, 0); 
     }
 }
 int main() {
