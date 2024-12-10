@@ -173,7 +173,7 @@ int evaluate_expression(const char *expression) {
 
 int main() {
     char expression[MAX_STACK_SIZE];
-    fgets(expression, MAX_STACK_SIZE, stdin);
+    if(fgets(expression, MAX_STACK_SIZE, stdin)==NULL) return 0;
     expression[strcspn(expression, "\n")] = 0;
     if (!is_valid_expression(expression)) {
         printf("syntax error\n");
