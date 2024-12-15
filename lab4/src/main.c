@@ -1,9 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include <ctype.h>
 #include <string.h>
 
-#define MAX_STACK_SIZE 1000
+#define MAX_LEN 1000
+#define INITIAL_STACK_SIZE 100
 
 enum TokenType {
     END = 0,
@@ -18,169 +18,206 @@ struct Token {
 };
 
 struct Stack {
-    struct Token data[MAX_STACK_SIZE];
-    int top;
+    int *elements;
+    int topindex;
+    int capacity;
 };
 
-void init_stack(struct Stack *stack) {
-    stack->top = -1;
+void stack_init(struct Stack* s) {
+    if (s == NULL) {
+        exit(0);
+    }
+    s->elements = (int*)malloc(INITIAL_STACK_SIZE * sizeof(int));
+    if (s->elements == NULL) {
+        exit(0);
+    }
+    s->topindex = -1;
+    s->capacity = INITIAL_STACK_SIZE;
 }
 
-int is_empty(const struct Stack *stack) {
-    return stack->top == -1;
-}
-
-void push(struct Stack *stack, struct Token token) {
-    if (stack->top < MAX_STACK_SIZE - 1) {
-        stack->data[++stack->top] = token;
+void stack_free(struct Stack* s) {
+    if (s != NULL) {
+        free(s->elements);
     }
 }
 
-struct Token pop(struct Stack *stack) {
-    if (!is_empty(stack)) {
-        return stack->data[stack->top--];
+size_t stack_size(struct Stack* s) {
+    if (s == NULL) {
+        exit(0);
     }
-    struct Token error_token = {END};
-    return error_token;
+    return s->topindex + 1;
 }
 
-int apply_operator(int operand1, int operand2, char operator) {
-    switch (operator) {
-        case '+': return operand1 + operand2;
-        case '-': return operand1 - operand2;
-        case '*': return operand1 * operand2;
-        case '/':
-            if (operand2 == 0) {
-                printf("division by zero\n");
-                exit(0);
-            }
-            return operand1 / operand2;
-        default:
-            printf("%c\n", operator);
-            return 0;
+void stack_resize(struct Stack* s) {
+    if (s == NULL) {
+        exit(0);
+    }
+    s->capacity *= 2;
+    s->elements = (int*)realloc(s->elements, s->capacity * sizeof(int));
+    if (s->elements == NULL) {
+        exit(0);
     }
 }
 
-int is_valid_expression(const char *expression) {
-    int i = 0;
-    int open_brackets = 0;
-    int prev_char = 0;
+void stack_push(struct Stack* s, int x) {
+    if (s == NULL) {
+        exit(1);
+    }
+    if (s->topindex == s->capacity - 1) { // Переполнение
+        stack_resize(s);
+    }
+    s->elements[++s->topindex] = x;
+}
+
+int stack_pop(struct Stack* s) {
+    if (s == NULL) {
+        exit(0);
+    }
+    if (s->topindex >= 0) {
+        return s->elements[s->topindex--];
+    }
+    exit(0);
+}
+
+
+int stack_peek(struct Stack* s) {
+    if (s == NULL) {
+        exit(1);
+    }
+    if (s->topindex >= 0) {
+        return s->elements[s->topindex];
+    }
+    exit(0);
+}
+
+int precedence(char op) {
+    if (op == '+' || op == '-') return 1;
+    if (op == '*' || op == '/') return 2;
+    return 0;
+}
+int is_operator(char c) {
+    return c == '+' || c == '-' || c == '*' || c == '/';
+}
+
+int tokenize(const char *expression, struct Token *tokens) {
+    int i = 0, j = 0;
     while (expression[i] != '\0') {
-        char current_char = expression[i];
-        if (isspace(current_char)) {
+        if (expression[i] == ' ' || expression[i] == '\t') {
             i++;
             continue;
         }
-        if (isdigit(current_char)) {
-            while (isdigit(expression[i])) {
+        if ((expression[i] >= '0' && expression[i] <= '9')) {
+            tokens[j].type = OPERAND;
+            tokens[j].operand = strtol(&expression[i], NULL, 10);  // Число
+            j++;
+            while (expression[i] >= '0' && expression[i] <= '9') {
                 i++;
             }
-            prev_char = 'n';
-        } else if (current_char == '+' || current_char == '-' || current_char == '*' || current_char == '/') {
-            if (prev_char == 'o' || prev_char == 0 || prev_char == '(') {
-                return 0;
-            }
-            prev_char = 'o';
-            i++;
-        } else if (current_char == '(') {
-            if (prev_char == 'n') {
-                return 0;
-            }
-            open_brackets++;
-            prev_char = '(';
-            i++;
-        } else if (current_char == ')') {
-            if (prev_char == 'o' || prev_char == '(' || open_brackets == 0) {
-                return 0;
-            }
-            open_brackets--;
-            prev_char = ')';
+        } else if (is_operator(expression[i]) || expression[i] == '(' || expression[i] == ')') {
+            tokens[j].type = OPERATOR;
+            tokens[j].operator = expression[i];
+            j++;
             i++;
         } else {
-            return 0;
+            return -1; 
         }
     }
-    if (prev_char == 'o' || open_brackets != 0) {
-        return 0;
-    }
-    return 1;
-}
-
-int evaluate_expression(const char *expression) {
-    struct Stack operator_stack;
-    struct Stack operand_stack;
-    init_stack(&operator_stack);
-    init_stack(&operand_stack);
-    int i = 0;
-    while (expression[i] != '\0') {
-        char current_char = expression[i];
-        if (isspace(current_char)) {
-            i++;
-            continue;
-        }
-        if (isdigit(current_char)) {
-            int operand = 0;
-            while (isdigit(expression[i])) {
-                operand = operand * 10 + (expression[i] - '0');
-                i++;
-            }
-            struct Token operand_token = {OPERAND, 0, operand};
-            push(&operand_stack, operand_token);
-        }
-        else if (current_char == '+' || current_char == '-' || current_char == '*' || current_char == '/') {
-            while (!is_empty(&operator_stack) &&
-                   (operator_stack.data[operator_stack.top].operator == '*' || operator_stack.data[operator_stack.top].operator == '/')) {
-                struct Token operator_token = pop(&operator_stack);
-                struct Token operand2_token = pop(&operand_stack);
-                struct Token operand1_token = pop(&operand_stack);
-                int result = apply_operator(operand1_token.operand, operand2_token.operand, operator_token.operator);
-                struct Token result_token = {OPERAND, 0, result};
-                push(&operand_stack, result_token);
-            }
-
-            struct Token operator_token = {OPERATOR, current_char, 0};
-            push(&operator_stack, operator_token);
-            i++;
-        }
-        else if (current_char == '(') {
-            struct Token operator_token = {OPERATOR, '(', 0};
-            push(&operator_stack, operator_token);
-            i++;
-        }
-        else if (current_char == ')') {
-            while (operator_stack.top != -1 && operator_stack.data[operator_stack.top].operator != '(') {
-                struct Token operator_token = pop(&operator_stack);
-                struct Token operand2_token = pop(&operand_stack);
-                struct Token operand1_token = pop(&operand_stack);
-                int result = apply_operator(operand1_token.operand, operand2_token.operand, operator_token.operator);
-                struct Token result_token = {OPERAND, 0, result};
-                push(&operand_stack, result_token);
-            }
-            pop(&operator_stack); 
-            i++;
-        }
-    }
-    while (operator_stack.top != -1) {
-        struct Token operator_token = pop(&operator_stack);
-        struct Token operand2_token = pop(&operand_stack);
-        struct Token operand1_token = pop(&operand_stack);
-        int result = apply_operator(operand1_token.operand, operand2_token.operand, operator_token.operator);
-        struct Token result_token = {OPERAND, 0, result};
-        push(&operand_stack, result_token);
-    }
-    return operand_stack.data[operand_stack.top].operand;
-}
-
-int main() {
-    char expression[MAX_STACK_SIZE];
-    if(fgets(expression, MAX_STACK_SIZE, stdin)==NULL) return 0;
-    expression[strcspn(expression, "\n")] = 0;
-    if (!is_valid_expression(expression)) {
-        printf("syntax error\n");
-        return 1;
-    }
-    int result = evaluate_expression(expression);
-    printf("%d\n", result);
+    tokens[j].type = END;
     return 0;
 }
 
+// Преобразует инфиксное выражение в постфиксное (ОПН)
+int infix_to_rpn(struct Token *tokens, struct Token *output) {
+    struct Stack op_stack;
+    stack_init(&op_stack);
+    int output_index = 0, i = 0;
+    while (tokens[i].type != END) {
+        if (tokens[i].type == OPERAND) {
+            output[output_index++] = tokens[i];
+        } else if (tokens[i].type == OPERATOR) {
+            if (tokens[i].operator == '(') {
+                stack_push(&op_stack, tokens[i].operator);
+            } else if (tokens[i].operator == ')') {
+                while (stack_size(&op_stack) > 0 && stack_peek(&op_stack) != '(') {
+                    output[output_index].type = OPERATOR;
+                    output[output_index].operator = stack_pop(&op_stack);
+                    output_index++;
+                }
+                if (stack_size(&op_stack) == 0) {
+                    return -1;
+                }
+                stack_pop(&op_stack); // Удаляем '('
+            } else {
+                while (stack_size(&op_stack) > 0 && precedence(stack_peek(&op_stack)) >= precedence(tokens[i].operator)) {
+                    output[output_index].type = OPERATOR;
+                    output[output_index].operator = stack_pop(&op_stack);
+                    output_index++;
+                }
+                stack_push(&op_stack, tokens[i].operator);
+            }
+        }
+        i++;
+    }
+    while (stack_size(&op_stack) > 0) {
+        if (stack_peek(&op_stack) == '(') {
+            return -1;
+        }
+        output[output_index].type = OPERATOR;
+        output[output_index].operator = stack_pop(&op_stack);
+        output_index++;
+    }
+    output[output_index].type = END;
+    stack_free(&op_stack);
+    return 0;
+}
+
+int evaluate_rpn(struct Token *rpn) {
+    struct Stack stack;
+    stack_init(&stack);
+    int i = 0;
+    while (rpn[i].type != END) {
+        if (rpn[i].type == OPERAND) {
+            stack_push(&stack, rpn[i].operand);
+        } else if (rpn[i].type == OPERATOR) {
+            int b = stack_pop(&stack);
+            int a = stack_pop(&stack);
+            switch (rpn[i].operator) {
+                case '+': stack_push(&stack, a + b); break;
+                case '-': stack_push(&stack, a - b); break;
+                case '*': stack_push(&stack, a * b); break;
+                case '/':
+                    if (b == 0) {
+                        printf("division by zero");
+                        exit(0);
+                    }
+                    stack_push(&stack, a / b); break;
+                default:
+                    exit(0);
+            }
+        }
+        i++;
+    }
+    int result = stack_pop(&stack);
+    stack_free(&stack);
+    return result;
+}
+int main() {
+    char expression[MAX_LEN];
+    if (fgets(expression, MAX_LEN, stdin) == NULL) {
+        return 0;
+    }
+    expression[strcspn(expression, "\n")] = 0;
+    struct Token tokens[MAX_LEN];
+    if (tokenize(expression, tokens) == -1) {
+        printf("syntax error");
+        return 0;
+    }
+    struct Token rpn[MAX_LEN];
+    if (infix_to_rpn(tokens, rpn) != 0) {
+        printf("syntax error");
+        return 0;
+    }
+    int result = evaluate_rpn(rpn);
+    printf("%d\n", result);
+    return 0;
+}
