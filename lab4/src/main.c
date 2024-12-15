@@ -50,7 +50,7 @@ size_t stack_size(struct Stack* s) {
 
 void stack_resize(struct Stack* s) {
     if (s == NULL) {
-        exit(1);
+        exit(0);
     }
     s->capacity *= 2;
     s->elements = (int*)realloc(s->elements, s->capacity * sizeof(int));
