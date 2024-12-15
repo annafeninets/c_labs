@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <ctype.h> // Для функции isdigit
-
+#include <ctype.h> 
 #define MAX_LEN 1000
 #define STACK_SIZE 100
 
@@ -26,11 +25,11 @@ struct Stack {
 
 void init_stack(struct Stack* s) {
     if (s == NULL) {
-        exit(1);
+        exit(0);
     }
     s->elements = (int*)malloc(STACK_SIZE * sizeof(int));
     if (s->elements == NULL) {
-        exit(1);
+        exit(0);
     }
     s->topid = -1;
     s->capacity = STACK_SIZE;
@@ -44,7 +43,7 @@ void stack_free(struct Stack* s) {
 
 size_t stack_size(struct Stack* s) {
     if (s == NULL) {
-        exit(1);
+        exit(0);
     }
     return s->topid + 1;
 }
@@ -56,13 +55,13 @@ void stack_resize(struct Stack* s) {
     s->capacity *= 2;
     s->elements = (int*)realloc(s->elements, s->capacity * sizeof(int));
     if (s->elements == NULL) {
-        exit(1);
+        exit(0);
     }
 }
 
 void stack_push(struct Stack* s, int x) {
     if (s == NULL) {
-        exit(1);
+        exit(0);
     }
     if (s->topid == s->capacity - 1) {
         stack_resize(s);
@@ -72,22 +71,22 @@ void stack_push(struct Stack* s, int x) {
 
 int stack_pop(struct Stack* s) {
     if (s == NULL) {
-        exit(1);
+        exit(0);
     }
     if (s->topid >= 0) {
         return s->elements[s->topid--];
     }
-    exit(1); // Если стек пуст, завершаем выполнение
+    exit(0);
 }
 
 int stack_peek(struct Stack* s) {
     if (s == NULL) {
-        exit(1);
+        exit(0);
     }
     if (s->topid >= 0) {
         return s->elements[s->topid];
     }
-    exit(1);
+    exit(0);
 }
 
 int priorityOp(char op) {
@@ -120,14 +119,12 @@ int tokenize(const char *exp, struct Token *tokens) {
             j++;
             i++;
         } else {
-            return -1; // Некорректный символ
+            return -1; 
         }
     }
     tokens[j].type = END;
     return 0;
 }
-
-// Преобразует инфиксное выражение в постфиксное (обратная польская нотация)
 int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
     struct Stack op_stack;
     init_stack(&op_stack);
@@ -145,9 +142,9 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
                     outputid++;
                 }
                 if (stack_size(&op_stack) == 0) {
-                    return -1; // Некорректная скобочная структура
+                    return -1; 
                 }
-                stack_pop(&op_stack); // Убираем '('
+                stack_pop(&op_stack); 
             } else {
                 while (stack_size(&op_stack) > 0 && priorityOp(stack_peek(&op_stack)) >= priorityOp(tokens[i].operator)) {
                     output[outputid].type = OPERATOR;
@@ -161,7 +158,7 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
     }
     while (stack_size(&op_stack) > 0) {
         if (stack_peek(&op_stack) == '(') {
-            return -1; // Некорректная скобочная структура
+            return -1; 
         }
         output[outputid].type = OPERATOR;
         output[outputid].operator = stack_pop(&op_stack);
@@ -190,12 +187,12 @@ int calcRevPolNot(struct Token *revPolNot) {
                     if (b == 0) {
                         printf("division by zero\n");
                         stack_free(&stack);
-                        exit(1);
+                        exit(0);
                     }
                     stack_push(&stack, a / b); break;
                 default:
                     stack_free(&stack);
-                    exit(1);
+                    exit(0);
             }
         }
         i++;
@@ -208,18 +205,18 @@ int calcRevPolNot(struct Token *revPolNot) {
 int main() {
     char exp[MAX_LEN];
     if (fgets(exp, MAX_LEN, stdin) == NULL) {
-        return 1;
+        return 0;
     }
     exp[strcspn(exp, "\n")] = 0;
     struct Token tokens[MAX_LEN];
     if (tokenize(exp, tokens) == -1) {
         printf("syntax error\n");
-        return 1;
+        return 0;
     }
     struct Token revPolNot[MAX_LEN];
     if (getPostfixFrInfix(tokens, revPolNot) != 0) {
         printf("syntax error\n");
-        return 1;
+        return 0;
     }
     int res = calcRevPolNot(revPolNot);
     printf("%d\n", res);
