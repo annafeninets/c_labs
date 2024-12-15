@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+
 #define MAX_LEN 1500
 #define STACK_SIZE 100
 
@@ -102,12 +103,14 @@ int is_operator(char c) {
 int tokenize(const char *exp, struct Token *tokens) {
     int i = 0, j = 0;
     int open_parentheses = 0;
+    int lastWasOperator = 1; 
 
     while (exp[i] != '\0') {
         if (exp[i] == ' ' || exp[i] == '\t') {
             i++;
             continue;
         }
+
         if (isdigit(exp[i])) {
             tokens[j].type = OPERAND;
             tokens[j].operand = strtol(&exp[i], NULL, 10);
@@ -115,21 +118,39 @@ int tokenize(const char *exp, struct Token *tokens) {
             while (isdigit(exp[i])) {
                 i++;
             }
-        } else if (is_operator(exp[i]) || exp[i] == '(' || exp[i] == ')') {
+            lastWasOperator = 0;
+        }
+        else if (is_operator(exp[i]) || exp[i] == '(' || exp[i] == ')') {
             if (exp[i] == '(') {
                 open_parentheses++;
-            } else if (exp[i] == ')') {
-                if (open_parentheses == 0) {
+                tokens[j].type = OPERATOR;
+                tokens[j].operator = exp[i];
+                j++;
+                lastWasOperator = 1;
+            }
+            else if (exp[i] == ')') {
+                open_parentheses--;
+                if (open_parentheses < 0 || lastWasOperator == 1) {
                     return -1; 
                 }
-                open_parentheses--;
+                tokens[j].type = OPERATOR;
+                tokens[j].operator = exp[i];
+                j++;
+                lastWasOperator = 0; 
             }
-            tokens[j].type = OPERATOR;
-            tokens[j].operator = exp[i];
-            j++;
+            else if (is_operator(exp[i])) {
+                if (lastWasOperator == 1) { 
+                    return -1; 
+                }
+                tokens[j].type = OPERATOR;
+                tokens[j].operator = exp[i];
+                j++;
+                lastWasOperator = 1;
+            }
             i++;
-        } else {
-            return -1;
+        }
+        else {
+            return -1; 
         }
     }
 
@@ -145,24 +166,14 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
     struct Stack op_stack;
     init_stack(&op_stack);
     int outputid = 0, i = 0;
-    int lastTokenWasOperator = 1; 
 
     while (tokens[i].type != END) {
         if (tokens[i].type == OPERAND) {
             output[outputid++] = tokens[i];
-            lastTokenWasOperator = 0;
         } else if (tokens[i].type == OPERATOR) {
             if (tokens[i].operator == '(') {
-                if (lastTokenWasOperator == 0) {
-                    return -1; 
-                }
                 stack_push(&op_stack, tokens[i].operator);
-                lastTokenWasOperator = 1;
             } else if (tokens[i].operator == ')') {
-                if (lastTokenWasOperator == 1) {
-                    stack_free(&op_stack);
-                    return -1; 
-                    }
                 while (stack_size(&op_stack) > 0 && stack_peek(&op_stack) != '(') {
                     output[outputid].type = OPERATOR;
                     output[outputid].operator = stack_pop(&op_stack);
@@ -172,8 +183,7 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
                     stack_free(&op_stack);
                     return -1;
                 }
-                stack_pop(&op_stack);
-                lastTokenWasOperator = 0;
+                stack_pop(&op_stack); 
             } else {
                 while (stack_size(&op_stack) > 0 && priorityOp(stack_peek(&op_stack)) >= priorityOp(tokens[i].operator)) {
                     output[outputid].type = OPERATOR;
@@ -181,14 +191,13 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
                     outputid++;
                 }
                 stack_push(&op_stack, tokens[i].operator);
-                lastTokenWasOperator = 1;
             }
         }
         i++;
     }
 
     while (stack_size(&op_stack) > 0) {
-        if (stack_peek(&op_stack) == '(') {
+        if (stack_peek(&op_stack) == '(') { 
             stack_free(&op_stack);
             return -1;
         }
@@ -240,7 +249,7 @@ int main() {
     if (fgets(exp, MAX_LEN, stdin) == NULL) {
         return 1;
     }
-    exp[strcspn(exp, "\n")] = 0;
+    exp[strcspn(exp, "\n")] = 0;  
     struct Token tokens[MAX_LEN];
     if (tokenize(exp, tokens) == -1) {
         printf("syntax error\n");
