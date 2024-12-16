@@ -103,16 +103,17 @@ int is_operator(char c) {
 int tokenize(const char *exp, struct Token *tokens) {
     int i = 0, j = 0;
     int open_parentheses = 0;
-    int lastWasOperator = 1; 
-    int operand_count = 0;   
-    int operator_count = 0;  
+    int lastWasOperator = 1;
+    int operand_count = 0;
+    int operator_count = 0;
     while (exp[i] != '\0') {
         if (exp[i] == ' ' || exp[i] == '\t') {
+            if (j > 0 && tokens[j - 1].type == OPERAND) {
+                return -1; 
+            }
             i++;
             continue;
         }
-
-        
         if (isdigit(exp[i])) {
             tokens[j].type = OPERAND;
             tokens[j].operand = strtol(&exp[i], NULL, 10);
@@ -123,7 +124,6 @@ int tokenize(const char *exp, struct Token *tokens) {
             lastWasOperator = 0;
             operand_count++;
         }
-        
         else if (is_operator(exp[i]) || exp[i] == '(' || exp[i] == ')') {
             if (exp[i] == '(') {
                 open_parentheses++;
@@ -140,10 +140,10 @@ int tokenize(const char *exp, struct Token *tokens) {
                 tokens[j].type = OPERATOR;
                 tokens[j].operator = exp[i];
                 j++;
-                lastWasOperator = 0;
+                lastWasOperator = 0; 
             }
             else if (is_operator(exp[i])) {
-                if (lastWasOperator == 1) {
+                if (lastWasOperator == 1) { 
                     return -1; 
                 }
                 tokens[j].type = OPERATOR;
@@ -159,10 +159,9 @@ int tokenize(const char *exp, struct Token *tokens) {
         }
     }
 
-    if (open_parentheses != 0 || operand_count < 2 || operator_count == 0) {
+    if (open_parentheses != 0 || (operand_count < 2 && operator_count > 0)) {
         return -1; 
     }
-
     tokens[j].type = END;
     return 0;
 }
@@ -171,7 +170,6 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
     struct Stack op_stack;
     init_stack(&op_stack);
     int outputid = 0, i = 0;
-
     while (tokens[i].type != END) {
         if (tokens[i].type == OPERAND) {
             output[outputid++] = tokens[i];
@@ -188,7 +186,7 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
                     stack_free(&op_stack);
                     return -1;
                 }
-                stack_pop(&op_stack); 
+                stack_pop(&op_stack);
             } else {
                 while (stack_size(&op_stack) > 0 && priorityOp(stack_peek(&op_stack)) >= priorityOp(tokens[i].operator)) {
                     output[outputid].type = OPERATOR;
@@ -200,9 +198,8 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
         }
         i++;
     }
-
     while (stack_size(&op_stack) > 0) {
-        if (stack_peek(&op_stack) == '(') { 
+        if (stack_peek(&op_stack) == '(') {
             stack_free(&op_stack);
             return -1;
         }
@@ -210,7 +207,6 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
         output[outputid].operator = stack_pop(&op_stack);
         outputid++;
     }
-
     output[outputid].type = END;
     stack_free(&op_stack);
     return 0;
@@ -254,13 +250,11 @@ int main() {
     if (fgets(exp, MAX_LEN, stdin) == NULL) {
         return 1;
     }
-    exp[strcspn(exp, "\n")] = 0;  
-
+    exp[strcspn(exp, "\n")] = 0;
     if (strlen(exp) == 0) {
         printf("syntax error\n");
         return 0;
     }
-
     struct Token tokens[MAX_LEN];
     if (tokenize(exp, tokens) == -1) {
         printf("syntax error\n");
