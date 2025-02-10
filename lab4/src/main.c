@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
+#include <math.h>
 
 #define MAX_LEN 1500
 #define STACK_SIZE 100
@@ -93,11 +94,38 @@ int stack_peek(struct Stack* s) {
 int priorityOp(char op) {
     if (op == '+' || op == '-') return 1;
     if (op == '*' || op == '/') return 2;
+    if (op == '^') return 3; 
     return 0;
 }
 
 int is_operator(char c) {
-    return c == '+' || c == '-' || c == '*' || c == '/';
+    return c == '+' || c == '-' || c == '*' || c == '/' || c == '^'; 
+}
+
+int is_left_associative(char op) { 
+    return op == '+' || op == '-' || op == '*' || op == '/';
+}
+
+int is_right_associative(char op) { 
+    return op == '^';
+}
+
+int check_associativity(struct Token *tokens) { 
+    for (int i = 0; tokens[i].type != END; i++) {
+        if (tokens[i].type == OPERATOR) {
+            char op = tokens[i].operator;
+            if (is_left_associative(op)) {
+                if (tokens[i + 1].type == OPERATOR && priorityOp(tokens[i + 1].operator) > priorityOp(op)) {
+                    return -1;
+                }
+            } else if (is_right_associative(op)) {
+                if (tokens[i + 1].type == OPERATOR && priorityOp(tokens[i + 1].operator) >= priorityOp(op)) {
+                    return -1;  
+                }
+            }
+        }
+    }
+    return 0;
 }
 
 int tokenize(const char *exp, struct Token *tokens) {
@@ -109,7 +137,7 @@ int tokenize(const char *exp, struct Token *tokens) {
     while (exp[i] != '\0') {
         if (exp[i] == ' ' || exp[i] == '\t') {
             if (j > 0 && tokens[j - 1].type == OPERAND) {
-                return -1; 
+                return -1;
             }
             i++;
             continue;
@@ -135,16 +163,16 @@ int tokenize(const char *exp, struct Token *tokens) {
             else if (exp[i] == ')') {
                 open_parentheses--;
                 if (open_parentheses < 0 || lastWasOperator == 1) {
-                    return -1; 
+                    return -1;
                 }
                 tokens[j].type = OPERATOR;
                 tokens[j].operator = exp[i];
                 j++;
-                lastWasOperator = 0; 
+                lastWasOperator = 0;
             }
             else if (is_operator(exp[i])) {
-                if (lastWasOperator == 1) { 
-                    return -1; 
+                if (lastWasOperator == 1) {
+                    return -1;
                 }
                 tokens[j].type = OPERATOR;
                 tokens[j].operator = exp[i];
@@ -155,12 +183,12 @@ int tokenize(const char *exp, struct Token *tokens) {
             i++;
         }
         else {
-            return -1; 
+            return -1;
         }
     }
 
     if (open_parentheses != 0 || (operand_count < 2 && operator_count > 0)) {
-        return -1; 
+        return -1;
     }
     tokens[j].type = END;
     return 0;
@@ -188,11 +216,14 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
                 }
                 stack_pop(&op_stack);
             } else {
-                while (stack_size(&op_stack) > 0 && priorityOp(stack_peek(&op_stack)) >= priorityOp(tokens[i].operator)) {
+                while (stack_size(&op_stack) > 0 &&
+                       (priorityOp(stack_peek(&op_stack)) > priorityOp(tokens[i].operator) ||
+                        (priorityOp(stack_peek(&op_stack)) == priorityOp(tokens[i].operator) &&
+                         is_left_associative(tokens[i].operator)))) {
                     output[outputid].type = OPERATOR;
                     output[outputid].operator = stack_pop(&op_stack);
                     outputid++;
-                }
+                         }
                 stack_push(&op_stack, tokens[i].operator);
             }
         }
@@ -211,7 +242,6 @@ int getPostfixFrInfix(struct Token *tokens, struct Token *output) {
     stack_free(&op_stack);
     return 0;
 }
-
 int calcRevPolNot(struct Token *revPolNot) {
     struct Stack stack;
     init_stack(&stack);
@@ -227,12 +257,13 @@ int calcRevPolNot(struct Token *revPolNot) {
                 case '-': stack_push(&stack, a - b); break;
                 case '*': stack_push(&stack, a * b); break;
                 case '/':
-                    if (b == 0) {
+                    if (b == 0) { 
                         printf("division by zero\n");
                         stack_free(&stack);
                         exit(0);
                     }
                     stack_push(&stack, a / b); break;
+                case '^': stack_push(&stack, (int)pow(a, b)); break;  
                 default:
                     stack_free(&stack);
                     exit(0);
@@ -257,6 +288,10 @@ int main() {
     }
     struct Token tokens[MAX_LEN];
     if (tokenize(exp, tokens) == -1) {
+        printf("syntax error\n");
+        return 0;
+    }
+    if (check_associativity(tokens) == -1) { 
         printf("syntax error\n");
         return 0;
     }
