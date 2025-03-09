@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
-#include <stdbool.h>
 
 #define MAX_VERTICES 5000
 #define INF LLONG_MAX
@@ -13,22 +12,22 @@ typedef struct {
 } Edge;
 
 typedef struct {
-    Edge *edges;
+    Edge* edges;
     int size;
     int capacity;
 } AdjList;
 
 typedef struct {
-    AdjList *adjLists;
+    AdjList* adjLists;
     int numVertices;
 } Graph;
 
-Graph *createGraph(int numVertices) {
-    Graph *graph = (Graph *) malloc(sizeof(Graph));
+Graph* createGraph(int numVertices) {
+    Graph* graph = (Graph*)malloc(sizeof(Graph));
     graph->numVertices = numVertices;
-    graph->adjLists = (AdjList *) malloc(numVertices * sizeof(AdjList));
+    graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
     for (int i = 0; i < numVertices; i++) {
-        graph->adjLists[i].edges = (Edge *) malloc(10 * sizeof(Edge));
+        graph->adjLists[i].edges = (Edge*)malloc(10 * sizeof(Edge));
         graph->adjLists[i].size = 0;
         graph->adjLists[i].capacity = 10;
     }
@@ -37,7 +36,7 @@ Graph *createGraph(int numVertices) {
 
 void addEdge(Graph* graph, int src, int dest, long long weight) {
     if (graph->adjLists[src - 1].size == graph->adjLists[src - 1].capacity) {
-        graph->adjLists[src - 1].capacity += 100; // Увеличиваем capacity блоками
+        graph->adjLists[src - 1].capacity *= 2;
         graph->adjLists[src - 1].edges = (Edge*)realloc(graph->adjLists[src - 1].edges, graph->adjLists[src - 1].capacity * sizeof(Edge));
     }
     graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].vertex = dest - 1;
@@ -45,7 +44,7 @@ void addEdge(Graph* graph, int src, int dest, long long weight) {
     graph->adjLists[src - 1].size++;
 
     if (graph->adjLists[dest - 1].size == graph->adjLists[dest - 1].capacity) {
-        graph->adjLists[dest - 1].capacity += 100; // Увеличиваем capacity блоками
+        graph->adjLists[dest - 1].capacity *= 2;
         graph->adjLists[dest - 1].edges = (Edge*)realloc(graph->adjLists[dest - 1].edges, graph->adjLists[dest - 1].capacity * sizeof(Edge));
     }
     graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].vertex = src - 1;
@@ -53,11 +52,11 @@ void addEdge(Graph* graph, int src, int dest, long long weight) {
     graph->adjLists[dest - 1].size++;
 }
 
-void dijkstra(Graph *graph, int start, int end) {
+void dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
-    long long *distances = (long long *) malloc(numVertices * sizeof(long long));
-    int *previous = (int *) malloc(numVertices * sizeof(int));
-    int *visited = (int *) malloc(numVertices * sizeof(int));
+    long long* distances = (long long*)malloc(numVertices * sizeof(long long));
+    int* previous = (int*)malloc(numVertices * sizeof(int));
+    int* visited = (int*)malloc(numVertices * sizeof(int));
 
     for (int i = 0; i < numVertices; i++) {
         distances[i] = INF;
@@ -117,7 +116,7 @@ void dijkstra(Graph *graph, int start, int end) {
         if (overflowCount >= 2) {
             printf("overflow\n");
         } else {
-            int *path = (int *) malloc(numVertices * sizeof(int));
+            int* path = (int*)malloc(numVertices * sizeof(int));
             int pathLength = 0;
             int current = end - 1;
             while (current != -1) {
@@ -131,7 +130,7 @@ void dijkstra(Graph *graph, int start, int end) {
             free(path);
         }
     } else {
-        int *path = (int *) malloc(numVertices * sizeof(int));
+        int* path = (int*)malloc(numVertices * sizeof(int));
         int pathLength = 0;
         int current = end - 1;
         while (current != -1) {
@@ -152,11 +151,6 @@ void dijkstra(Graph *graph, int start, int end) {
 
 int main() {
     int N, S, F, M;
-    /*N = 5000;
-    S = 1;
-    F = 2;
-    M = 12497499;
-    */
     char buffer[100];
 
     fgets(buffer, sizeof(buffer), stdin);
@@ -165,6 +159,7 @@ int main() {
         printf("bad number of vertices\n");
         return 0;
     }
+
 
     fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%d %d", &S, &F);
@@ -180,25 +175,16 @@ int main() {
         return 0;
     }
 
-    bool is50test = false;//M == 12497499;
-    FILE * in;
-    if (is50test) {
-        in = fopen("D:\\Labs\\Dijkstra\\in.txt", "r");
-        fscanf(in, "%d\n%d %d\n%d\n", &N, &S, &F, &M);
-    }
+    Graph* graph = createGraph(N);
 
-    Graph *graph = createGraph(N);
-
+    FILE *const local=fopen("loc.txt","w+");
     for (int i = 0; i < M; i++) {
+        fprintf(local, "step %d\n", i);
+        fclose(local);
         int src, dest;
         long long weight;
-        if (is50test) {
-            fscanf(in, "%d %d %lld\n", &src, &dest, &weight);
-        } else {
-            fgets(buffer, sizeof(buffer), stdin);
-            sscanf(buffer, "%d %d %lld\n", &src, &dest, &weight);
-        }
-
+        fgets(buffer, sizeof(buffer), stdin);
+        sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
             free(graph->adjLists);
@@ -216,13 +202,10 @@ int main() {
 
     dijkstra(graph, S, F);
 
-
     for (int i = 0; i < N; i++) {
         free(graph->adjLists[i].edges);
     }
     free(graph->adjLists);
     free(graph);
-    if (is50test)
-        fclose(in);
     return 0;
 }
