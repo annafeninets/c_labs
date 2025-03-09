@@ -199,12 +199,16 @@ int main() {
         sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
+            for (int k = 0; k < N; k++) 
+                free(graph->adjLists[k].edges);
             free(graph->adjLists);
             free(graph);
             return 0;
         }
         if (weight < 0 || weight > INT_MAX) {
             printf("bad length\n");
+            for (int k = 0; k < N; k++) 
+                free(graph->adjLists[k].edges);
             free(graph->adjLists);
             free(graph);
             return 0;
