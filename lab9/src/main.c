@@ -191,7 +191,9 @@ int main() {
         long long weight;
         res = fgets(buffer, sizeof(buffer), stdin);
         if (res == NULL) {
-            return -1;
+          free(graph->adjLists);
+          free(graph);
+          return -1;
         }
         sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
         if (src < 1 || src > N || dest < 1 || dest > N) {
