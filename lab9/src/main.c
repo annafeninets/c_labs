@@ -4,7 +4,7 @@
 #include <limits.h>
 
 #define MAX_VERTICES 5000
-#define INF LLONG_MAX
+#define INF UINT_MAX
 
 typedef struct {
     unsigned int vertex;
@@ -54,7 +54,7 @@ void addEdge(Graph* graph, int src, int dest, long long weight) {
 
 void dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
-    long long* distances = (long long*)malloc(numVertices * sizeof(long long));
+    unsigned int* distances = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
     int* previous = (int*)malloc(numVertices * sizeof(int));
     int* visited = (int*)malloc(numVertices * sizeof(int));
 
@@ -80,7 +80,7 @@ void dijkstra(Graph* graph, int start, int end) {
 
         for (int j = 0; j < graph->adjLists[u].size; j++) {
             int v = graph->adjLists[u].edges[j].vertex;
-            long long weight = graph->adjLists[u].edges[j].weight;
+            unsigned int weight = graph->adjLists[u].edges[j].weight;
 
             if (!visited[v] && distances[u] + weight < distances[v]) {
                 distances[v] = distances[u] + weight;
@@ -96,7 +96,7 @@ void dijkstra(Graph* graph, int start, int end) {
         } else if (distances[i] > INT_MAX) {
             printf("INT_MAX+ ");
         } else {
-            printf("%lld ", distances[i]);
+            printf("%u ", distances[i]);
         }
     }
     printf("\n");
