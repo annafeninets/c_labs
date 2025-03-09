@@ -153,7 +153,7 @@ int main() {
     int N, S, F, M;
     char buffer[100];
 
-    fgets(buffer, sizeof(buffer), stdin);
+    char* res = fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%d", &N);
     if (N < 0 || N > 5000) {
         printf("bad number of vertices\n");
@@ -161,14 +161,14 @@ int main() {
     }
 
 
-    fgets(buffer, sizeof(buffer), stdin);
+    res = fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%d %d", &S, &F);
     if (S < 1 || S > N || F < 1 || F > N) {
         printf("bad vertex\n");
         return 0;
     }
 
-    fgets(buffer, sizeof(buffer), stdin);
+    res = fgets(buffer, sizeof(buffer), stdin);
     sscanf(buffer, "%d", &M);
     if (M < 0 || M > N * (N - 1) / 2) {
         printf("bad number of edges\n");
@@ -183,7 +183,7 @@ int main() {
         fclose(local);
         int src, dest;
         long long weight;
-        fgets(buffer, sizeof(buffer), stdin);
+        res = fgets(buffer, sizeof(buffer), stdin);
         sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
