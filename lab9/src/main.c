@@ -7,16 +7,19 @@
 #define INF UINT_MAX
 #define SMALL_GRAPH_THRESHOLD 100
 
+
 typedef struct __attribute__((packed)) {
     unsigned int vertex : 13; 
     unsigned int weight : 31; 
 } Edge;
+
 
 typedef struct __attribute__((packed)) {
     Edge* edges;
     unsigned int size : 13;     
     unsigned int capacity : 13; 
 } AdjList;
+
 
 typedef struct __attribute__((packed)) {
     AdjList* adjLists;
@@ -28,6 +31,7 @@ typedef struct {
     unsigned int vertex;
 } HeapNode;
 
+
 typedef struct {
     HeapNode* nodes;
     int* pos; 
@@ -37,23 +41,8 @@ typedef struct {
 
 MinHeap* createHeap(int capacity) {
     MinHeap* heap = (MinHeap*)malloc(sizeof(MinHeap));
-    if (!heap) {
-        fprintf(stderr, "Memory allocation failed for heap\n");
-        return NULL;
-    }
     heap->nodes = (HeapNode*)malloc(capacity * sizeof(HeapNode));
-    if (!heap->nodes) {
-        fprintf(stderr, "Memory allocation failed for heap nodes\n");
-        free(heap);
-        return NULL;
-    }
     heap->pos = (int*)malloc(capacity * sizeof(int));
-    if (!heap->pos) {
-        fprintf(stderr, "Memory allocation failed for heap positions\n");
-        free(heap->nodes);
-        free(heap);
-        return NULL;
-    }
     heap->size = 0;
     heap->capacity = capacity;
     for (int i = 0; i < capacity; i++) {
@@ -66,7 +55,6 @@ void swap(MinHeap* heap, int i, int j) {
     HeapNode temp = heap->nodes[i];
     heap->nodes[i] = heap->nodes[j];
     heap->nodes[j] = temp;
-
     heap->pos[heap->nodes[i].vertex] = i;
     heap->pos[heap->nodes[j].vertex] = j;
 }
@@ -103,9 +91,7 @@ void decreaseKey(MinHeap* heap, unsigned int vertex, unsigned int distance) {
     if (i == -1 || heap->nodes[i].distance <= distance) {
         return; 
     }
-
     heap->nodes[i].distance = distance;
-
     while (i != 0 && heap->nodes[(i - 1) / 2].distance > heap->nodes[i].distance) {
         swap(heap, (i - 1) / 2, i);
         i = (i - 1) / 2;
@@ -127,6 +113,7 @@ void insertHeap(MinHeap* heap, unsigned int distance, unsigned int vertex) {
         i = (i - 1) / 2;
     }
 }
+
 void freeHeap(MinHeap* heap) {
     free(heap->nodes);
     free(heap->pos);
@@ -135,17 +122,8 @@ void freeHeap(MinHeap* heap) {
 
 Graph* createGraph(int numVertices) {
     Graph* graph = (Graph*)malloc(sizeof(Graph));
-    if (!graph) {
-        fprintf(stderr, "Memory allocation failed for graph\n");
-        return NULL;
-    }
     graph->numVertices = numVertices;
     graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
-    if (!graph->adjLists) {
-        fprintf(stderr, "Memory allocation failed for adjacency lists\n");
-        free(graph);
-        return NULL;
-    }
     for (int i = 0; i < numVertices; i++) {
         graph->adjLists[i].edges = NULL;
         graph->adjLists[i].size = 0;
@@ -158,17 +136,6 @@ void addEdge(Graph* graph, int src, int dest, unsigned int weight) {
     if (graph->adjLists[src - 1].size == graph->adjLists[src - 1].capacity) {
         graph->adjLists[src - 1].capacity = graph->adjLists[src - 1].capacity == 0 ? 1 : graph->adjLists[src - 1].capacity * 2;
         graph->adjLists[src - 1].edges = (Edge*)realloc(graph->adjLists[src - 1].edges, graph->adjLists[src - 1].capacity * sizeof(Edge));
-        if (!graph->adjLists[src - 1].edges) {
-            fprintf(stderr, "Memory allocation failed for edges\n");
-            for (int i = 0; i < graph->numVertices; i++) {
-                if (graph->adjLists[i].edges) {
-                    free(graph->adjLists[i].edges);
-                }
-            }
-            free(graph->adjLists);
-            free(graph);
-            exit(EXIT_FAILURE);
-        }
     }
     graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].vertex = dest - 1;
     graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].weight = weight;
@@ -177,17 +144,6 @@ void addEdge(Graph* graph, int src, int dest, unsigned int weight) {
     if (graph->adjLists[dest - 1].size == graph->adjLists[dest - 1].capacity) {
         graph->adjLists[dest - 1].capacity = graph->adjLists[dest - 1].capacity == 0 ? 1 : graph->adjLists[dest - 1].capacity * 2;
         graph->adjLists[dest - 1].edges = (Edge*)realloc(graph->adjLists[dest - 1].edges, graph->adjLists[dest - 1].capacity * sizeof(Edge));
-        if (!graph->adjLists[dest - 1].edges) {
-            fprintf(stderr, "Memory allocation failed for edges\n");
-            for (int i = 0; i < graph->numVertices; i++) {
-                if (graph->adjLists[i].edges) {
-                    free(graph->adjLists[i].edges);
-                }
-            }
-            free(graph->adjLists);
-            free(graph);
-            exit(EXIT_FAILURE);
-        }
     }
     graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].vertex = src - 1;
     graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].weight = weight;
@@ -208,10 +164,6 @@ void dijkstraCommon(Graph* graph, int start, int end, unsigned int* distances, u
     distances[start - 1] = 0;
 
     MinHeap* heap = createHeap(numVertices);
-    if (!heap) {
-        fprintf(stderr, "Failed to create heap\n");
-        return;
-    }
     insertHeap(heap, 0, start - 1);
 
     while (heap->size > 0) {
@@ -246,7 +198,6 @@ void dijkstraCommon(Graph* graph, int start, int end, unsigned int* distances, u
 void printResults(Graph* graph, int start, int end, unsigned int* distances, unsigned int* previous) {
     int numVertices = graph->numVertices;
 
-    // Вывод расстояний
     for (int i = 0; i < numVertices; i++) {
         if (distances[i] == INF) {
             printf("oo ");
@@ -258,7 +209,6 @@ void printResults(Graph* graph, int start, int end, unsigned int* distances, uns
     }
     printf("\n");
 
-    // Проверка на переполнение и вывод пути
     if (distances[end - 1] == INF) {
         printf("no path\n");
     } else if (distances[end - 1] > INT_MAX) {
@@ -274,10 +224,6 @@ void printResults(Graph* graph, int start, int end, unsigned int* distances, uns
             printf("overflow\n");
         } else {
             unsigned int* path = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
-            if (!path) {
-                fprintf(stderr, "Memory allocation failed for path\n");
-                return;
-            }
             unsigned int pathLength = 0;
             unsigned int current = end - 1;
             while (current != -1) {
@@ -292,10 +238,6 @@ void printResults(Graph* graph, int start, int end, unsigned int* distances, uns
         }
     } else {
         unsigned int* path = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
-        if (!path) {
-            fprintf(stderr, "Memory allocation failed for path\n");
-            return;
-        }
         int pathLength = 0;
         int current = end - 1;
         while (current != UINT_MAX) {
@@ -312,6 +254,7 @@ void printResults(Graph* graph, int start, int end, unsigned int* distances, uns
 
 void dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
+
     unsigned int stack_distances[SMALL_GRAPH_THRESHOLD];
     unsigned int stack_previous[SMALL_GRAPH_THRESHOLD];
     unsigned char stack_visited[(SMALL_GRAPH_THRESHOLD + 7) / 8];
@@ -328,13 +271,6 @@ void dijkstra(Graph* graph, int start, int end) {
         distances = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
         previous = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
         visited = (unsigned char*)calloc((numVertices + 7) / 8, sizeof(unsigned char));
-        if (!distances || !previous || !visited) {
-            fprintf(stderr, "Memory allocation failed for distances, previous, or visited\n");
-            if (distances) free(distances);
-            if (previous) free(previous);
-            if (visited) free(visited);
-            return;
-        }
     }
 
     for (int i = 0; i < numVertices; i++) {
@@ -390,9 +326,6 @@ int main() {
     }
 
     Graph* graph = createGraph(N);
-    if (!graph) {
-        return 0;
-    }
 
     for (int i = 0; i < M; i++) {
         int src, dest;
