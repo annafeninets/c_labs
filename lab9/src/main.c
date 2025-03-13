@@ -6,20 +6,20 @@
 #define MAX_VERTICES 5000
 #define INF UINT_MAX
 
-typedef struct {
-    unsigned int vertex;
-    unsigned int weight;
+typedef struct __attribute__((packed)) {
+    unsigned int vertex : 13; 
+    unsigned int weight : 31; 
 } Edge;
 
-typedef struct {
+typedef struct __attribute__((packed)) {
     Edge* edges;
-    int size;
-    int capacity;
+    unsigned int size : 13;     
+    unsigned int capacity : 13; 
 } AdjList;
 
-typedef struct {
+typedef struct __attribute__((packed)) {
     AdjList* adjLists;
-    int numVertices;
+    unsigned int numVertices : 13; 
 } Graph;
 
 Graph* createGraph(int numVertices) {
