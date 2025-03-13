@@ -7,23 +7,20 @@
 #define INF UINT_MAX
 #define SMALL_GRAPH_THRESHOLD 100
 
-
 typedef struct __attribute__((packed)) {
-    unsigned int vertex : 13; 
-    unsigned int weight : 31; 
+    unsigned int vertex : 13;
+    unsigned int weight : 31;
 } Edge;
-
 
 typedef struct __attribute__((packed)) {
     Edge* edges;
-    unsigned int size : 13;     
-    unsigned int capacity : 13; 
+    unsigned int size : 13;
+    unsigned int capacity : 13;
 } AdjList;
-
 
 typedef struct __attribute__((packed)) {
     AdjList* adjLists;
-    unsigned int numVertices : 13; 
+    unsigned int numVertices : 13;
 } Graph;
 
 typedef struct {
@@ -31,10 +28,9 @@ typedef struct {
     unsigned int vertex;
 } HeapNode;
 
-
 typedef struct {
     HeapNode* nodes;
-    int* pos; 
+    int* pos;
     int size;
     int capacity;
 } MinHeap;
@@ -46,7 +42,7 @@ MinHeap* createHeap(int capacity) {
     heap->size = 0;
     heap->capacity = capacity;
     for (int i = 0; i < capacity; i++) {
-        heap->pos[i] = -1; 
+        heap->pos[i] = -1;
     }
     return heap;
 }
@@ -79,8 +75,8 @@ void heapify(MinHeap* heap, int idx) {
 HeapNode extractMin(MinHeap* heap) {
     HeapNode minNode = heap->nodes[0];
     heap->nodes[0] = heap->nodes[heap->size - 1];
-    heap->pos[heap->nodes[0].vertex] = 0; 
-    heap->pos[minNode.vertex] = -1; 
+    heap->pos[heap->nodes[0].vertex] = 0;
+    heap->pos[minNode.vertex] = -1;
     heap->size--;
     heapify(heap, 0);
     return minNode;
@@ -89,9 +85,11 @@ HeapNode extractMin(MinHeap* heap) {
 void decreaseKey(MinHeap* heap, unsigned int vertex, unsigned int distance) {
     int i = heap->pos[vertex];
     if (i == -1 || heap->nodes[i].distance <= distance) {
-        return; 
+        return;
     }
+
     heap->nodes[i].distance = distance;
+
     while (i != 0 && heap->nodes[(i - 1) / 2].distance > heap->nodes[i].distance) {
         swap(heap, (i - 1) / 2, i);
         i = (i - 1) / 2;
@@ -100,14 +98,15 @@ void decreaseKey(MinHeap* heap, unsigned int vertex, unsigned int distance) {
 
 void insertHeap(MinHeap* heap, unsigned int distance, unsigned int vertex) {
     if (heap->size == heap->capacity) {
-        return; 
+        return;
     }
 
     int i = heap->size;
     heap->nodes[i].distance = distance;
     heap->nodes[i].vertex = vertex;
-    heap->pos[vertex] = i; 
+    heap->pos[vertex] = i;
     heap->size++;
+
     while (i != 0 && heap->nodes[(i - 1) / 2].distance > heap->nodes[i].distance) {
         swap(heap, (i - 1) / 2, i);
         i = (i - 1) / 2;
@@ -170,7 +169,7 @@ void dijkstraCommon(Graph* graph, int start, unsigned int* distances, unsigned i
         HeapNode minNode = extractMin(heap);
         unsigned int u = minNode.vertex;
 
-        if (getBit(visited, u)) continue; 
+        if (getBit(visited, u)) continue;
         setBit(visited, u);
 
         for (int j = 0; j < graph->adjLists[u].size; j++) {
@@ -238,13 +237,13 @@ void printResults(Graph* graph, int end, unsigned int* distances, unsigned int* 
         }
     } else {
         unsigned int* path = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
-        int pathLength = 0;
+        unsigned int pathLength = 0;
         unsigned int current = end - 1;
         while (current != UINT_MAX) {
             path[pathLength++] = current + 1;
             current = previous[current];
         }
-        for (int i = 0; i < pathLength; i++) {
+        for (unsigned int i = 0; i < pathLength; i++) {
             printf("%u ", path[i]);
         }
         printf("\n");
@@ -291,7 +290,7 @@ void dijkstra(Graph* graph, int start, int end) {
 
 int main() {
     int N, S, F, M;
-    char buffer[20];
+    char buffer[32];
     char* res = fgets(buffer, sizeof(buffer), stdin);
     if (res == NULL) {
         // oops
