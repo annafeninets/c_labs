@@ -56,33 +56,33 @@ void dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
     unsigned int* distances = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
     int* previous = (int*)malloc(numVertices * sizeof(int));
-    int* visited = (int*)malloc(numVertices * sizeof(int));
+    unsigned char* visited = (unsigned char*)malloc((numVertices + 7) / 8);
 
     for (int i = 0; i < numVertices; i++) {
         distances[i] = INF;
         previous[i] = -1;
-        visited[i] = 0;
     }
+    memset(visited, 0, (numVertices + 7) / 8);
 
     distances[start - 1] = 0;
 
     for (int i = 0; i < numVertices; i++) {
         int u = -1;
         for (int j = 0; j < numVertices; j++) {
-            if (!visited[j] && (u == -1 || distances[j] < distances[u])) {
+            if (!(visited[j / 8] & (1 << (j % 8))) && (u == -1 || distances[j] < distances[u])) {
                 u = j;
             }
         }
 
         if (distances[u] == INF) break;
 
-        visited[u] = 1;
+        visited[u / 8] |= (1 << (u % 8));
 
         for (int j = 0; j < graph->adjLists[u].size; j++) {
             int v = graph->adjLists[u].edges[j].vertex;
             unsigned int weight = graph->adjLists[u].edges[j].weight;
 
-            if (!visited[v] && distances[u] + weight < distances[v]) {
+            if (!(visited[v / 8] & (1 << (v % 8))) && distances[u] + weight < distances[v]) {
                 distances[v] = distances[u] + weight;
                 previous[v] = u;
             }
@@ -163,7 +163,6 @@ int main() {
         printf("bad number of vertices\n");
         return 0;
     }
-
 
     res = fgets(buffer, sizeof(buffer), stdin);
     if (res == NULL) {
