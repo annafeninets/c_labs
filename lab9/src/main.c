@@ -7,19 +7,19 @@
 #define INF UINT_MAX
 
 typedef struct __attribute__((packed)) {
-    unsigned int vertex : 13; 
-    unsigned int weight : 31; 
+    unsigned int vertex : 13;
+    unsigned int weight : 31;
 } Edge;
 
 typedef struct __attribute__((packed)) {
     Edge* edges;
-    unsigned int size : 13;     
-    unsigned int capacity : 13; 
+    unsigned int size : 13;
+    unsigned int capacity : 13;
 } AdjList;
 
 typedef struct __attribute__((packed)) {
     AdjList* adjLists;
-    unsigned int numVertices : 13; 
+    unsigned int numVertices : 13;
 } Graph;
 
 Graph* createGraph(int numVertices) {
@@ -54,9 +54,10 @@ void addEdge(Graph* graph, int src, int dest, long long weight) {
 
 void dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
-    unsigned int* distances = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
-    int* previous = (int*)malloc(numVertices * sizeof(int));
-    unsigned char* visited = (unsigned char*)malloc((numVertices + 7) / 8);
+    static unsigned int distances[MAX_VERTICES];
+    static int previous[MAX_VERTICES];
+    static unsigned char visited[(MAX_VERTICES + 7) / 8];
+    static int path[MAX_VERTICES];
 
     for (int i = 0; i < numVertices; i++) {
         distances[i] = INF;
@@ -116,7 +117,6 @@ void dijkstra(Graph* graph, int start, int end) {
         if (overflowCount >= 2) {
             printf("overflow\n");
         } else {
-            int* path = (int*)malloc(numVertices * sizeof(int));
             int pathLength = 0;
             int current = end - 1;
             while (current != -1) {
@@ -127,10 +127,8 @@ void dijkstra(Graph* graph, int start, int end) {
                 printf("%d ", path[i]);
             }
             printf("\n");
-            free(path);
         }
     } else {
-        int* path = (int*)malloc(numVertices * sizeof(int));
         int pathLength = 0;
         int current = end - 1;
         while (current != -1) {
@@ -141,12 +139,7 @@ void dijkstra(Graph* graph, int start, int end) {
             printf("%d ", path[i]);
         }
         printf("\n");
-        free(path);
     }
-
-    free(distances);
-    free(previous);
-    free(visited);
 }
 
 int main() {
