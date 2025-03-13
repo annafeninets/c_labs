@@ -158,7 +158,7 @@ int getBit(unsigned char* bitArray, int index) {
     return (bitArray[index / 8] & (1 << (index % 8))) != 0;
 }
 
-void dijkstraCommon(Graph* graph, int start, int end, unsigned int* distances, unsigned int* previous, unsigned char* visited) {
+void dijkstraCommon(Graph* graph, int start, unsigned int* distances, unsigned int* previous, unsigned char* visited) {
     int numVertices = graph->numVertices;
 
     distances[start - 1] = 0;
@@ -195,7 +195,7 @@ void dijkstraCommon(Graph* graph, int start, int end, unsigned int* distances, u
     freeHeap(heap);
 }
 
-void printResults(Graph* graph, int start, int end, unsigned int* distances, unsigned int* previous) {
+void printResults(Graph* graph, int end, unsigned int* distances, unsigned int* previous) {
     int numVertices = graph->numVertices;
 
     for (int i = 0; i < numVertices; i++) {
@@ -226,11 +226,11 @@ void printResults(Graph* graph, int start, int end, unsigned int* distances, uns
             unsigned int* path = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
             unsigned int pathLength = 0;
             unsigned int current = end - 1;
-            while (current != -1) {
+            while (current != UINT_MAX) {
                 path[pathLength++] = current + 1;
                 current = previous[current];
             }
-            for (int i = 0; i < pathLength; i++) {
+            for (unsigned int i = 0; i < pathLength; i++) {
                 printf("%u ", path[i]);
             }
             printf("\n");
@@ -239,7 +239,7 @@ void printResults(Graph* graph, int start, int end, unsigned int* distances, uns
     } else {
         unsigned int* path = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
         int pathLength = 0;
-        int current = end - 1;
+        unsigned int current = end - 1;
         while (current != UINT_MAX) {
             path[pathLength++] = current + 1;
             current = previous[current];
@@ -278,9 +278,9 @@ void dijkstra(Graph* graph, int start, int end) {
         previous[i] = UINT_MAX;
     }
 
-    dijkstraCommon(graph, start, end, distances, previous, visited);
+    dijkstraCommon(graph, start, distances, previous, visited);
 
-    printResults(graph, start, end, distances, previous);
+    printResults(graph, end, distances, previous);
 
     if (numVertices > SMALL_GRAPH_THRESHOLD) {
         free(distances);
