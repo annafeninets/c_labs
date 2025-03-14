@@ -82,7 +82,7 @@ int dijkstra(Graph* graph, int start, int end) {
     int* previous = (int*)malloc(numVertices * sizeof(int));
     unsigned char* visited = (unsigned char*)calloc((numVertices + 7) / 8, sizeof(unsigned char));
     int* path = (int*)malloc(numVertices * sizeof(int));
-    if (!distances  !previous  !visited  !path) {
+    if (!distances || !previous || !visited || !path) {
         printf("Memory allocation failed in dijkstra\n");
         free(distances);
         free(previous);
@@ -100,11 +100,11 @@ int dijkstra(Graph* graph, int start, int end) {
     for (int i = 0; i < numVertices; i++) {
         int u = -1;
         for (int j = 0; j < numVertices; j++) {
-            if (!(visited[j / 8] & (1 << (j % 8))) && (u == -1  distances[j] < distances[u])) {
+            if (!(visited[j / 8] & (1 << (j % 8))) && (u == -1 || distances[j] < distances[u])) {
                 u = j;
             }
         }
-        if (u == -1  distances[u] == INF) break;
+        if (u == -1 || distances[u] == INF) break;
 
         visited[u / 8] |= (1 << (u % 8));
 
