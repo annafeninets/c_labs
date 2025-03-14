@@ -5,87 +5,96 @@
 
 #define MAX_VERTICES 5000
 #define INF UINT_MAX
-#define SMALL_GRAPH_THRESHOLD 100
 
-typedef struct __attribute__((packed)) {
-    unsigned int vertex : 13;
-    unsigned int weight : 31;
+typedef struct {
+    unsigned int vertex : 13; 
+    unsigned int weight : 31; 
 } Edge;
 
-typedef struct __attribute__((packed)) {
-    Edge* edges;
-    unsigned int size : 13;
-    unsigned int capacity : 13;
+typedef struct {
+    Edge* edges;           
+    unsigned int size : 13;     
+    unsigned int capacity : 13; 
 } AdjList;
 
-typedef struct __attribute__((packed)) {
-    AdjList* adjLists;
-    unsigned int numVertices : 13;
+typedef struct {
+    AdjList* adjLists;     
+    Edge* edgePool;        
+    unsigned int numVertices : 13; 
 } Graph;
 
-Edge smallGraphEdges[SMALL_GRAPH_THRESHOLD][SMALL_GRAPH_THRESHOLD * 2];
-AdjList smallGraphAdjLists[SMALL_GRAPH_THRESHOLD];
-Graph smallGraph;
-
-Graph* createGraph(int numVertices) {
-    Graph* graph;
-    if (numVertices < SMALL_GRAPH_THRESHOLD) {
-        graph = &smallGraph;
-        graph->numVertices = numVertices;
-        graph->adjLists = smallGraphAdjLists;
-        for (int i = 0; i < numVertices; i++) {
-            graph->adjLists[i].edges = smallGraphEdges[i];
-            graph->adjLists[i].size = 0;
-            graph->adjLists[i].capacity = SMALL_GRAPH_THRESHOLD * 2;
-        }
-    } else {
-        graph = (Graph*)malloc(sizeof(Graph));
-        graph->numVertices = numVertices;
-        graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
-        for (int i = 0; i < numVertices; i++) {
-            graph->adjLists[i].edges = (Edge*)malloc(10 * sizeof(Edge));
-            graph->adjLists[i].size = 0;
-            graph->adjLists[i].capacity = 10;
-        }
+Graph* createGraph(int numVertices, int numEdges) {
+    Graph* graph = (Graph*)malloc(sizeof(Graph));
+    if (!graph) {
+        printf("Memory allocation failed for graph\n");
+        return NULL;
     }
+    graph->numVertices = numVertices;
+
+    graph->adjLists = (AdjList*)calloc(numVertices, sizeof(AdjList));
+    if (!graph->adjLists) {
+        printf("Memory allocation failed for adjLists\n");
+        free(graph);
+        return NULL;
+    }
+    graph->edgePool = (Edge*)malloc(2 * numEdges * sizeof(Edge));
+    if (!graph->edgePool) {
+        printf("Memory allocation failed for edgePool\n");
+        free(graph->adjLists);
+        free(graph);
+        return NULL;
+    }
+
+    int edgesPerVertex = (2 * numEdges) / numVertices + 1;
+    Edge* current = graph->edgePool;
+    for (int i = 0; i < numVertices; i++) {
+        graph->adjLists[i].edges = current;
+        graph->adjLists[i].size = 0;
+        graph->adjLists[i].capacity = edgesPerVertex;
+        current += edgesPerVertex;
+    }
+
     return graph;
 }
 
 void addEdge(Graph* graph, int src, int dest, long long weight) {
-    if (graph->adjLists[src - 1].size == graph->adjLists[src - 1].capacity) {
-        if (graph->numVertices >= SMALL_GRAPH_THRESHOLD) {
-            graph->adjLists[src - 1].capacity *= 2;
-            graph->adjLists[src - 1].edges = (Edge*)realloc(graph->adjLists[src - 1].edges, graph->adjLists[src - 1].capacity * sizeof(Edge));
-        }
-    }
-    graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].vertex = dest - 1;
-    graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].weight = weight;
-    graph->adjLists[src - 1].size++;
+    int srcIdx = src - 1;
+    int destIdx = dest - 1;
 
-    if (graph->adjLists[dest - 1].size == graph->adjLists[dest - 1].capacity) {
-        if (graph->numVertices >= SMALL_GRAPH_THRESHOLD) {
-            graph->adjLists[dest - 1].capacity *= 2;
-            graph->adjLists[dest - 1].edges = (Edge*)realloc(graph->adjLists[dest - 1].edges, graph->adjLists[dest - 1].capacity * sizeof(Edge));
-        }
+    AdjList* srcList = &graph->adjLists[srcIdx];
+    if (srcList->size < srcList->capacity) {
+        srcList->edges[srcList->size].vertex = destIdx;
+        srcList->edges[srcList->size].weight = (unsigned int)weight;
+        srcList->size++;
     }
-    graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].vertex = src - 1;
-    graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].weight = weight;
-    graph->adjLists[dest - 1].size++;
+
+    AdjList* destList = &graph->adjLists[destIdx];
+    if (destList->size < destList->capacity) {
+        destList->edges[destList->size].vertex = srcIdx;
+        destList->edges[destList->size].weight = (unsigned int)weight;
+        destList->size++;
+    }
 }
 
-void dijkstra(Graph* graph, int start, int end) {
+int dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
-
     unsigned int* distances = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
     int* previous = (int*)malloc(numVertices * sizeof(int));
     unsigned char* visited = (unsigned char*)calloc((numVertices + 7) / 8, sizeof(unsigned char));
     int* path = (int*)malloc(numVertices * sizeof(int));
+    if (!distances || !previous || !visited || !path) {
+        printf("Memory allocation failed in dijkstra\n");
+        free(distances);
+        free(previous);
+        free(visited);
+        free(path);
+        return 1;
+    }
 
     for (int i = 0; i < numVertices; i++) {
         distances[i] = INF;
         previous[i] = -1;
     }
-
     distances[start - 1] = 0;
 
     for (int i = 0; i < numVertices; i++) {
@@ -95,15 +104,13 @@ void dijkstra(Graph* graph, int start, int end) {
                 u = j;
             }
         }
-
-        if (distances[u] == INF) break;
+        if (u == -1 || distances[u] == INF) break;
 
         visited[u / 8] |= (1 << (u % 8));
 
         for (int j = 0; j < graph->adjLists[u].size; j++) {
             int v = graph->adjLists[u].edges[j].vertex;
             unsigned int weight = graph->adjLists[u].edges[j].weight;
-
             if (!(visited[v / 8] & (1 << (v % 8))) && distances[u] + weight < distances[v]) {
                 distances[v] = distances[u] + weight;
                 previous[v] = u;
@@ -111,19 +118,15 @@ void dijkstra(Graph* graph, int start, int end) {
         }
     }
 
-    // Вывод расстояний
+    // Print distances
     for (int i = 0; i < numVertices; i++) {
-        if (distances[i] == INF) {
-            printf("oo ");
-        } else if (distances[i] > INT_MAX) {
-            printf("INT_MAX+ ");
-        } else {
-            printf("%u ", distances[i]);
-        }
+        if (distances[i] == INF) printf("oo ");
+        else if (distances[i] > INT_MAX) printf("INT_MAX+ ");
+        else printf("%u ", distances[i]);
     }
     printf("\n");
 
-    // Проверка на переполнение и вывод пути
+    // Print path or overflow/no path message
     if (distances[end - 1] == INF) {
         printf("no path\n");
     } else if (distances[end - 1] > INT_MAX) {
@@ -161,101 +164,94 @@ void dijkstra(Graph* graph, int start, int end) {
         }
         printf("\n");
     }
+
     free(distances);
     free(previous);
     free(visited);
     free(path);
+    return 0; 
 }
 
 int main() {
     int N, S, F, M;
     char buffer[100];
+    Graph* graph = NULL;
 
-    char* res = fgets(buffer, sizeof(buffer), stdin);
-    if (res == NULL) {
-        // oops
-        return 0;
+    if (!fgets(buffer, sizeof(buffer), stdin)) {
+        printf("Error: Failed to read number of vertices\n");
+        return 1;
     }
-
-    sscanf(buffer, "%d", &N);
-    if (N < 0 || N > 5000) {
+    if (sscanf(buffer, "%d", &N) != 1 || N < 0 || N > MAX_VERTICES) {
         printf("bad number of vertices\n");
-        return 0;
+        return 1;
     }
 
-    res = fgets(buffer, sizeof(buffer), stdin);
-    if (res == NULL) {
-        return 0;  //oops
+    if (!fgets(buffer, sizeof(buffer), stdin)) {
+        printf("Error: Failed to read start and end vertices\n");
+        return 1;
     }
-
-    sscanf(buffer, "%d %d", &S, &F);
-    if (S < 1 || S > N || F < 1 || F > N) {
+    if (sscanf(buffer, "%d %d", &S, &F) != 2 || S < 1 || S > N || F < 1 || F > N) {
         printf("bad vertex\n");
-        return 0;
+        return 1;
     }
 
-    res = fgets(buffer, sizeof(buffer), stdin);
-    if (res == NULL) {
-        // oops
-        return 0;
+    if (!fgets(buffer, sizeof(buffer), stdin)) {
+        printf("Error: Failed to read number of edges\n");
+        return 1;
     }
-
-    sscanf(buffer, "%d", &M);
-    if (M < 0 || M > N * (N - 1) / 2) {
+    if (sscanf(buffer, "%d", &M) != 1 || M < 0 || M > N * (N - 1) / 2) {
         printf("bad number of edges\n");
-        return 0;
+        return 1;
     }
 
-    Graph* graph = createGraph(N);
+    graph = createGraph(N, M);
+    if (!graph) {
+        return 1; 
+    }
 
     for (int i = 0; i < M; i++) {
         int src, dest;
         long long weight;
-        res = fgets(buffer, sizeof(buffer), stdin);
-        if (res == NULL) {
-            if (N >= SMALL_GRAPH_THRESHOLD) {
-                for (int k = 0; k < N; k++) {
-                    free(graph->adjLists[k].edges);
-                }
-                free(graph->adjLists);
-                free(graph);
-            }
-            return 0;
+        if (!fgets(buffer, sizeof(buffer), stdin)) {
+            printf("Error: Failed to read edge %d\n", i + 1);
+            free(graph->edgePool);
+            free(graph->adjLists);
+            free(graph);
+            return 1;
         }
-        sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
+        if (sscanf(buffer, "%d %d %lld", &src, &dest, &weight) != 3) {
+            printf("Error: Invalid edge format at line %d\n", i + 4);
+            free(graph->edgePool);
+            free(graph->adjLists);
+            free(graph);
+            return 1;
+        }
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
-            if (N >= SMALL_GRAPH_THRESHOLD) {
-                for (int k = 0; k < N; k++) {
-                    free(graph->adjLists[k].edges);
-                }
-                free(graph->adjLists);
-                free(graph);
-            }
-            return 0;
+            free(graph->edgePool);
+            free(graph->adjLists);
+            free(graph);
+            return 1;
         }
         if (weight < 0 || weight > INT_MAX) {
             printf("bad length\n");
-            if (N >= SMALL_GRAPH_THRESHOLD) {
-                for (int k = 0; k < N; k++) {
-                    free(graph->adjLists[k].edges);
-                }
-                free(graph->adjLists);
-                free(graph);
-            }
-            return 0;
+            free(graph->edgePool);
+            free(graph->adjLists);
+            free(graph);
+            return 1;
         }
         addEdge(graph, src, dest, weight);
     }
 
-    dijkstra(graph, S, F);
-
-    if (N >= SMALL_GRAPH_THRESHOLD) {
-        for (int i = 0; i < N; i++) {
-            free(graph->adjLists[i].edges);
-        }
+    if (dijkstra(graph, S, F) != 0) {
+        free(graph->edgePool);
         free(graph->adjLists);
         free(graph);
+        return 1;
     }
+
+    free(graph->edgePool);
+    free(graph->adjLists);
+    free(graph);
     return 0;
 }
