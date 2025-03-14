@@ -145,7 +145,7 @@ int dijkstra(Graph* graph, int start, int end) {
                 path[pathLength++] = current + 1;
                 current = previous[current];
             }
-            for (int i = pathLength - 1; i >= 0; i--) { // Reversed
+            for (int i = 0; i <pathLength; i++) { // Reversed
                 printf("%d ", path[i]);
             }
             printf("\n");
@@ -157,7 +157,7 @@ int dijkstra(Graph* graph, int start, int end) {
             path[pathLength++] = current + 1;
             current = previous[current];
         }
-        for (int i = pathLength - 1; i >= 0; i--) { // Reversed
+        for (int i = 0; i<pathLength; i++) { // Reversed
             printf("%d ", path[i]);
         }
         printf("\n");
