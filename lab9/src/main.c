@@ -80,7 +80,7 @@ void dijkstra(Graph* graph, int start, int end) {
 
         visited[u / 8] |= (1 << (u % 8));
 
-        for (int j = 0; j < graph->adjLists[u].size; j++) {
+        for (unsigned int j = 0; j < graph->adjLists[u].size; j++) {
             int v = graph->adjLists[u].edges[j].vertex;
             unsigned int weight = graph->adjLists[u].edges[j].weight;
 
@@ -108,9 +108,9 @@ void dijkstra(Graph* graph, int start, int end) {
         printf("no path\n");
     } else if (distances[end - 1] > INT_MAX) {
         int overflowCount = 0;
-        for (int i = 0; i < graph->adjLists[end - 1].size; i++) {
+        for (unsigned int i = 0; i < graph->adjLists[end - 1].size; i++) {
             int neighbor = graph->adjLists[end - 1].edges[i].vertex;
-            if (distances[neighbor] > INT_MAX - graph->adjLists[end - 1].edges[i].weight) {
+            if (distances[neighbor] > (unsigned int)INT_MAX - graph->adjLists[end - 1].edges[i].weight) {
                 overflowCount++;
                 if (overflowCount >= 2) break;
             }
