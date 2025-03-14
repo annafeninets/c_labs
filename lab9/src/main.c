@@ -179,7 +179,7 @@ int main() {
         printf("Error: Failed to read number of vertices\n");
         return 0;
     }
-    if (sscanf(buffer, "%d", &N) != 1  N < 0  N > MAX_VERTICES) {
+    if (sscanf(buffer, "%d", &N) != 1 || N < 0 || N > MAX_VERTICES) {
         printf("bad number of vertices\n");
         return 0;
     }
