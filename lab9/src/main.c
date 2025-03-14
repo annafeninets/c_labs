@@ -7,20 +7,20 @@
 #define INF UINT_MAX
 
 typedef struct {
-    unsigned int vertex : 13; 
-    unsigned int weight : 31; 
+    unsigned int vertex : 13;
+    unsigned int weight : 31;
 } Edge;
 
 typedef struct {
-    Edge* edges;           
-    unsigned int size : 13;     
-    unsigned int capacity : 13; 
+    Edge* edges;
+    unsigned int size : 13;
+    unsigned int capacity : 13;
 } AdjList;
 
 typedef struct {
-    AdjList* adjLists;     
-    Edge* edgePool;        
-    unsigned int numVertices : 13; 
+    AdjList* adjLists;
+    Edge* edgePool;
+    unsigned int numVertices : 13;
 } Graph;
 
 Graph* createGraph(int numVertices, int numEdges) {
@@ -30,7 +30,7 @@ Graph* createGraph(int numVertices, int numEdges) {
         return NULL;
     }
     graph->numVertices = numVertices;
-
+    
     graph->adjLists = (AdjList*)calloc(numVertices, sizeof(AdjList));
     if (!graph->adjLists) {
         printf("Memory allocation failed for adjLists\n");
@@ -44,7 +44,7 @@ Graph* createGraph(int numVertices, int numEdges) {
         free(graph);
         return NULL;
     }
-
+    
     int edgesPerVertex = (2 * numEdges) / numVertices + 1;
     Edge* current = graph->edgePool;
     for (int i = 0; i < numVertices; i++) {
@@ -53,21 +53,21 @@ Graph* createGraph(int numVertices, int numEdges) {
         graph->adjLists[i].capacity = edgesPerVertex;
         current += edgesPerVertex;
     }
-
+    
     return graph;
 }
 
 void addEdge(Graph* graph, int src, int dest, long long weight) {
     int srcIdx = src - 1;
     int destIdx = dest - 1;
-
+    
     AdjList* srcList = &graph->adjLists[srcIdx];
     if (srcList->size < srcList->capacity) {
         srcList->edges[srcList->size].vertex = destIdx;
         srcList->edges[srcList->size].weight = (unsigned int)weight;
         srcList->size++;
     }
-
+    
     AdjList* destList = &graph->adjLists[destIdx];
     if (destList->size < destList->capacity) {
         destList->edges[destList->size].vertex = srcIdx;
@@ -82,7 +82,7 @@ int dijkstra(Graph* graph, int start, int end) {
     int* previous = (int*)malloc(numVertices * sizeof(int));
     unsigned char* visited = (unsigned char*)calloc((numVertices + 7) / 8, sizeof(unsigned char));
     int* path = (int*)malloc(numVertices * sizeof(int));
-    if (!distances || !previous || !visited || !path) {
+    if (!distances  !previous  !visited  !path) {
         printf("Memory allocation failed in dijkstra\n");
         free(distances);
         free(previous);
@@ -100,11 +100,11 @@ int dijkstra(Graph* graph, int start, int end) {
     for (int i = 0; i < numVertices; i++) {
         int u = -1;
         for (int j = 0; j < numVertices; j++) {
-            if (!(visited[j / 8] & (1 << (j % 8))) && (u == -1 || distances[j] < distances[u])) {
+            if (!(visited[j / 8] & (1 << (j % 8))) && (u == -1  distances[j] < distances[u])) {
                 u = j;
             }
         }
-        if (u == -1 || distances[u] == INF) break;
+        if (u == -1  distances[u] == INF) break;
 
         visited[u / 8] |= (1 << (u % 8));
 
@@ -118,7 +118,6 @@ int dijkstra(Graph* graph, int start, int end) {
         }
     }
 
-    // Print distances
     for (int i = 0; i < numVertices; i++) {
         if (distances[i] == INF) printf("oo ");
         else if (distances[i] > INT_MAX) printf("INT_MAX+ ");
@@ -126,7 +125,6 @@ int dijkstra(Graph* graph, int start, int end) {
     }
     printf("\n");
 
-    // Print path or overflow/no path message
     if (distances[end - 1] == INF) {
         printf("no path\n");
     } else if (distances[end - 1] > INT_MAX) {
@@ -147,7 +145,7 @@ int dijkstra(Graph* graph, int start, int end) {
                 path[pathLength++] = current + 1;
                 current = previous[current];
             }
-            for (int i = 0; i < pathLength; i++) {
+            for (int i = pathLength - 1; i >= 0; i--) { // Reversed
                 printf("%d ", path[i]);
             }
             printf("\n");
@@ -159,7 +157,7 @@ int dijkstra(Graph* graph, int start, int end) {
             path[pathLength++] = current + 1;
             current = previous[current];
         }
-        for (int i = 0; i < pathLength; i++) {
+        for (int i = pathLength - 1; i >= 0; i--) { // Reversed
             printf("%d ", path[i]);
         }
         printf("\n");
@@ -169,7 +167,7 @@ int dijkstra(Graph* graph, int start, int end) {
     free(previous);
     free(visited);
     free(path);
-    return 0; 
+    return 0;
 }
 
 int main() {
@@ -181,7 +179,7 @@ int main() {
         printf("Error: Failed to read number of vertices\n");
         return 0;
     }
-    if (sscanf(buffer, "%d", &N) != 1 || N < 0 || N > MAX_VERTICES) {
+    if (sscanf(buffer, "%d", &N) != 1  N < 0  N > MAX_VERTICES) {
         printf("bad number of vertices\n");
         return 0;
     }
@@ -206,7 +204,7 @@ int main() {
 
     graph = createGraph(N, M);
     if (!graph) {
-        return 0; 
+        return 0;
     }
 
     for (int i = 0; i < M; i++) {
@@ -224,7 +222,7 @@ int main() {
             free(graph->edgePool);
             free(graph->adjLists);
             free(graph);
-            return 1;
+            return 0;
         }
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
