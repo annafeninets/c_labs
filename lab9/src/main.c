@@ -5,11 +5,11 @@
 
 #define MAX_VERTICES 5000
 #define INF UINT_MAX
-#define INITIAL_CAPACITY 10
+#define INITIAL_CAPACITY 1
 
 typedef struct __attribute__((packed)) {
-    unsigned int vertex : 13;
-    unsigned int weight : 31;
+    unsigned int vertex : 13;  
+    unsigned int weight : 31;  
 } Edge;
 
 typedef struct {
@@ -26,14 +26,14 @@ typedef struct {
 Graph* createGraph(int numVertices) {
     Graph* graph = (Graph*)malloc(sizeof(Graph));
     if (!graph) return NULL;
-
+    
     graph->numVertices = numVertices;
     graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
     if (!graph->adjLists) {
         free(graph);
         return NULL;
     }
-
+    
     for (int i = 0; i < numVertices; i++) {
         graph->adjLists[i].edges = (Edge*)malloc(INITIAL_CAPACITY * sizeof(Edge));
         if (!graph->adjLists[i].edges) {
@@ -53,10 +53,11 @@ Graph* createGraph(int numVertices) {
 void addEdge(Graph* graph, int src, int dest, unsigned int weight) {
     AdjList* list = &graph->adjLists[src - 1];
     if (list->size == list->capacity) {
-        list->capacity *= 2;
-        Edge* newEdges = (Edge*)realloc(list->edges, list->capacity * sizeof(Edge));
+        unsigned int newCapacity = list->capacity * 2;
+        Edge* newEdges = (Edge*)realloc(list->edges, newCapacity * sizeof(Edge));
         if (!newEdges) return;
         list->edges = newEdges;
+        list->capacity = newCapacity;
     }
     list->edges[list->size].vertex = dest - 1;
     list->edges[list->size].weight = weight;
@@ -64,10 +65,11 @@ void addEdge(Graph* graph, int src, int dest, unsigned int weight) {
 
     list = &graph->adjLists[dest - 1];
     if (list->size == list->capacity) {
-        list->capacity *= 2;
-        Edge* newEdges = (Edge*)realloc(list->edges, list->capacity * sizeof(Edge));
+        unsigned int newCapacity = list->capacity * 2;
+        Edge* newEdges = (Edge*)realloc(list->edges, newCapacity * sizeof(Edge));
         if (!newEdges) return;
         list->edges = newEdges;
+        list->capacity = newCapacity;
     }
     list->edges[list->size].vertex = src - 1;
     list->edges[list->size].weight = weight;
@@ -79,7 +81,6 @@ void dijkstra(Graph* graph, int start, int end) {
     unsigned int distances[numVertices];
     int previous[numVertices];
     unsigned char visited[(numVertices + 7) / 8];
-    int path[numVertices];
 
     for (int i = 0; i < numVertices; i++) {
         distances[i] = INF;
@@ -106,7 +107,7 @@ void dijkstra(Graph* graph, int start, int end) {
             unsigned int weight = graph->adjLists[u].edges[j].weight;
 
             if (!(visited[v / 8] & (1 << (v % 8)))) {
-                unsigned int newDist = (distances[u] == INF || weight > INF - distances[u])
+                unsigned int newDist = (distances[u] == INF || weight > INF - distances[u]) 
                     ? INF : distances[u] + weight;
                 if (newDist < distances[v] || (distances[v] == INF && previous[v] == -1)) {
                     distances[v] = newDist;
@@ -116,7 +117,6 @@ void dijkstra(Graph* graph, int start, int end) {
         }
     }
 
-    // Вывод расстояний
     for (int i = 0; i < numVertices; i++) {
         if (distances[i] == INF) {
             printf("oo ");
@@ -128,10 +128,10 @@ void dijkstra(Graph* graph, int start, int end) {
     }
     printf("\n");
 
-    // Проверка пути и переполнения
     if (distances[end - 1] == INF && start != end) {
         printf("no path\n");
     } else {
+        int path[numVertices];
         int pathLength = 0, current = end - 1;
         while (current != -1 && pathLength < numVertices) {
             path[pathLength++] = current + 1;
@@ -148,7 +148,7 @@ void dijkstra(Graph* graph, int start, int end) {
             }
         }
 
-        if (overflowCount >= 2 && pathLength > 2) { 
+        if (overflowCount >= 2 && pathLength > 2) {
             printf("overflow\n");
         } else {
             for (int i = 0; i < pathLength; i++) {
@@ -168,13 +168,13 @@ int main() {
         return 0;
     }
 
-    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d %d", &S, &F) != 2 ||
+    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d %d", &S, &F) != 2 || 
         S < 1 || S > N || F < 1 || F > N) {
         printf("bad vertex\n");
         return 0;
     }
 
-    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d", &M) != 1 ||
+    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d", &M) != 1 || 
         M < 0 || M > N * (N - 1) / 2) {
         printf("bad number of edges\n");
         return 0;
