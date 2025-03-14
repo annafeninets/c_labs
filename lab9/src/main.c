@@ -54,16 +54,16 @@ void addEdge(Graph* graph, int src, int dest, long long weight) {
 
 void dijkstra(Graph* graph, int start, int end) {
     int numVertices = graph->numVertices;
-    static unsigned int distances[MAX_VERTICES];
-    static int previous[MAX_VERTICES];
-    static unsigned char visited[(MAX_VERTICES + 7) / 8];
-    static int path[MAX_VERTICES];
+
+    unsigned int* distances = (unsigned int*)malloc(numVertices * sizeof(unsigned int));
+    int* previous = (int*)malloc(numVertices * sizeof(int));
+    unsigned char* visited = (unsigned char*)calloc((numVertices + 7) / 8, sizeof(unsigned char));
+    int* path = (int*)malloc(numVertices * sizeof(int));
 
     for (int i = 0; i < numVertices; i++) {
         distances[i] = INF;
         previous[i] = -1;
     }
-    memset(visited, 0, (numVertices + 7) / 8);
 
     distances[start - 1] = 0;
 
@@ -140,6 +140,10 @@ void dijkstra(Graph* graph, int start, int end) {
         }
         printf("\n");
     }
+    free(distances);
+    free(previous);
+    free(visited);
+    free(path);
 }
 
 int main() {
