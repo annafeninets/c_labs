@@ -2,78 +2,47 @@
 #include <stdlib.h>
 #include <string.h>
 #include <limits.h>
+#include <stdint.h>
 
 #define MAX_VERTICES 5000
 #define INF UINT_MAX
-#define INITIAL_CAPACITY 1
-
-typedef struct __attribute__((packed)) {
-    unsigned int vertex : 13;  
-    unsigned int weight : 31;  
-} Edge;
 
 typedef struct {
-    Edge* edges;
-    unsigned int size;
-    unsigned int capacity;
-} AdjList;
-
-typedef struct {
-    AdjList* adjLists;
+    uint32_t** adjMatrix; 
     unsigned int numVertices;
 } Graph;
 
 Graph* createGraph(int numVertices) {
     Graph* graph = (Graph*)malloc(sizeof(Graph));
     if (!graph) return NULL;
-    
+
     graph->numVertices = numVertices;
-    graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
-    if (!graph->adjLists) {
+    graph->adjMatrix = (uint32_t**)malloc(numVertices * sizeof(uint32_t*));
+    if (!graph->adjMatrix) {
         free(graph);
         return NULL;
     }
-    
+
     for (int i = 0; i < numVertices; i++) {
-        graph->adjLists[i].edges = (Edge*)malloc(INITIAL_CAPACITY * sizeof(Edge));
-        if (!graph->adjLists[i].edges) {
+        graph->adjMatrix[i] = (uint32_t*)malloc(numVertices * sizeof(uint32_t));
+        if (!graph->adjMatrix[i]) {
             for (int j = 0; j < i; j++) {
-                free(graph->adjLists[j].edges);
+                free(graph->adjMatrix[j]);
             }
-            free(graph->adjLists);
+            free(graph->adjMatrix);
             free(graph);
             return NULL;
         }
-        graph->adjLists[i].size = 0;
-        graph->adjLists[i].capacity = INITIAL_CAPACITY;
+        for (int j = 0; j < numVertices; j++) {
+            graph->adjMatrix[i][j] = (i == j) ? 0 : INF; 
+        }
     }
     return graph;
 }
 
 void addEdge(Graph* graph, int src, int dest, unsigned int weight) {
-    AdjList* list = &graph->adjLists[src - 1];
-    if (list->size == list->capacity) {
-        unsigned int newCapacity = list->capacity * 2;
-        Edge* newEdges = (Edge*)realloc(list->edges, newCapacity * sizeof(Edge));
-        if (!newEdges) return;
-        list->edges = newEdges;
-        list->capacity = newCapacity;
-    }
-    list->edges[list->size].vertex = dest - 1;
-    list->edges[list->size].weight = weight;
-    list->size++;
-
-    list = &graph->adjLists[dest - 1];
-    if (list->size == list->capacity) {
-        unsigned int newCapacity = list->capacity * 2;
-        Edge* newEdges = (Edge*)realloc(list->edges, newCapacity * sizeof(Edge));
-        if (!newEdges) return;
-        list->edges = newEdges;
-        list->capacity = newCapacity;
-    }
-    list->edges[list->size].vertex = src - 1;
-    list->edges[list->size].weight = weight;
-    list->size++;
+    graph->adjMatrix[src - 1][dest - 1] = weight;
+    graph->adjMatrix[dest - 1][src - 1] = weight; 
 }
 
 void dijkstra(Graph* graph, int start, int end) {
@@ -87,7 +56,7 @@ void dijkstra(Graph* graph, int start, int end) {
         previous[i] = -1;
     }
     distances[start - 1] = 0;
-    previous[start - 1] = start - 1;
+    previous[start - 1] = start - 1; 
     memset(visited, 0, (numVertices + 7) / 8);
 
     for (int i = 0; i < numVertices; i++) {
@@ -102,12 +71,10 @@ void dijkstra(Graph* graph, int start, int end) {
 
         visited[u / 8] |= (1 << (u % 8));
 
-        for (unsigned int j = 0; j < graph->adjLists[u].size; j++) {
-            int v = graph->adjLists[u].edges[j].vertex;
-            unsigned int weight = graph->adjLists[u].edges[j].weight;
-
-            if (!(visited[v / 8] & (1 << (v % 8)))) {
-                unsigned int newDist = (distances[u] == INF || weight > INF - distances[u]) 
+        for (int v = 0; v < numVertices; v++) {
+            if (!(visited[v / 8] & (1 << (v % 8))) && graph->adjMatrix[u][v] != INF) {
+                unsigned int weight = graph->adjMatrix[u][v];
+                unsigned int newDist = (distances[u] == INF || weight > INF - distances[u])
                     ? INF : distances[u] + weight;
                 if (newDist < distances[v] || (distances[v] == INF && previous[v] == -1)) {
                     distances[v] = newDist;
@@ -117,6 +84,7 @@ void dijkstra(Graph* graph, int start, int end) {
         }
     }
 
+    // Вывод расстояний
     for (int i = 0; i < numVertices; i++) {
         if (distances[i] == INF) {
             printf("oo ");
@@ -128,6 +96,7 @@ void dijkstra(Graph* graph, int start, int end) {
     }
     printf("\n");
 
+    // Проверка пути и переполнения
     if (distances[end - 1] == INF && start != end) {
         printf("no path\n");
     } else {
@@ -140,11 +109,12 @@ void dijkstra(Graph* graph, int start, int end) {
         }
 
         int overflowCount = 0;
-        for (unsigned int i = 0; i < graph->adjLists[end - 1].size; i++) {
-            int neighbor = graph->adjLists[end - 1].edges[i].vertex;
-            if (distances[neighbor] > (unsigned int)INT_MAX - graph->adjLists[end - 1].edges[i].weight) {
-                overflowCount++;
-                if (overflowCount >= 2) break;
+        for (int i = 0; i < numVertices; i++) {
+            if (graph->adjMatrix[end - 1][i] != INF && graph->adjMatrix[end - 1][i] != 0) {
+                if (distances[i] > (unsigned int)INT_MAX - graph->adjMatrix[end - 1][i]) {
+                    overflowCount++;
+                    if (overflowCount >= 2) break;
+                }
             }
         }
 
@@ -168,13 +138,13 @@ int main() {
         return 0;
     }
 
-    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d %d", &S, &F) != 2 || 
+    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d %d", &S, &F) != 2 ||
         S < 1 || S > N || F < 1 || F > N) {
         printf("bad vertex\n");
         return 0;
     }
 
-    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d", &M) != 1 || 
+    if (!fgets(buffer, sizeof(buffer), stdin) || sscanf(buffer, "%d", &M) != 1 ||
         M < 0 || M > N * (N - 1) / 2) {
         printf("bad number of edges\n");
         return 0;
@@ -208,9 +178,9 @@ int main() {
 
 cleanup:
     for (int i = 0; i < N; i++) {
-        free(graph->adjLists[i].edges);
+        free(graph->adjMatrix[i]);
     }
-    free(graph->adjLists);
+    free(graph->adjMatrix);
     free(graph);
     return 0;
 }
