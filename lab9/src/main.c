@@ -153,6 +153,7 @@ int main() {
     char* res = fgets(buffer, sizeof(buffer), stdin);
     if (res == NULL) {
         // oops
+        return 0;
     }
 
     sscanf(buffer, "%d", &N);
@@ -163,7 +164,7 @@ int main() {
 
     res = fgets(buffer, sizeof(buffer), stdin);
     if (res == NULL) {
-        // oops
+        return 0;  //oops
     }
 
     sscanf(buffer, "%d %d", &S, &F);
@@ -175,6 +176,7 @@ int main() {
     res = fgets(buffer, sizeof(buffer), stdin);
     if (res == NULL) {
         // oops
+        return 0; 
     }
 
     sscanf(buffer, "%d", &M);
@@ -190,21 +192,28 @@ int main() {
         long long weight;
         res = fgets(buffer, sizeof(buffer), stdin);
         if (res == NULL) {
-            // oops
+            for (int k = 0; k < N; k++) {
+                free(graph->adjLists[k].edges);
+            }
+            free(graph->adjLists);
+            free(graph);
+            return 0; 
         }
         sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
-            for (int k = 0; k < N; k++)
+            for (int k = 0; k < N; k++) {
                 free(graph->adjLists[k].edges);
+            }
             free(graph->adjLists);
             free(graph);
             return 0;
         }
         if (weight < 0 || weight > INT_MAX) {
             printf("bad length\n");
-            for (int k = 0; k < N; k++)
+            for (int k = 0; k < N; k++) {
                 free(graph->adjLists[k].edges);
+            }
             free(graph->adjLists);
             free(graph);
             return 0;
