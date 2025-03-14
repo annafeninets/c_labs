@@ -6,7 +6,6 @@
 #define MAX_VERTICES 5000
 #define INF UINT_MAX
 #define INITIAL_CAPACITY 10
-#define INT_MAX 2147483647
 
 typedef struct __attribute__((packed)) {
     unsigned int vertex : 13;
