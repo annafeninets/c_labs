@@ -5,6 +5,7 @@
 
 #define MAX_VERTICES 5000
 #define INF UINT_MAX
+#define SMALL_GRAPH_THRESHOLD 100
 
 typedef struct __attribute__((packed)) {
     unsigned int vertex : 13;
@@ -22,30 +23,50 @@ typedef struct __attribute__((packed)) {
     unsigned int numVertices : 13;
 } Graph;
 
+Edge smallGraphEdges[SMALL_GRAPH_THRESHOLD][SMALL_GRAPH_THRESHOLD * 2];
+AdjList smallGraphAdjLists[SMALL_GRAPH_THRESHOLD];
+Graph smallGraph;
+
 Graph* createGraph(int numVertices) {
-    Graph* graph = (Graph*)malloc(sizeof(Graph));
-    graph->numVertices = numVertices;
-    graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
-    for (int i = 0; i < numVertices; i++) {
-        graph->adjLists[i].edges = (Edge*)malloc(10 * sizeof(Edge));
-        graph->adjLists[i].size = 0;
-        graph->adjLists[i].capacity = 10;
+    Graph* graph;
+    if (numVertices < SMALL_GRAPH_THRESHOLD) {
+        graph = &smallGraph;
+        graph->numVertices = numVertices;
+        graph->adjLists = smallGraphAdjLists;
+        for (int i = 0; i < numVertices; i++) {
+            graph->adjLists[i].edges = smallGraphEdges[i];
+            graph->adjLists[i].size = 0;
+            graph->adjLists[i].capacity = SMALL_GRAPH_THRESHOLD * 2;
+        }
+    } else {
+        graph = (Graph*)malloc(sizeof(Graph));
+        graph->numVertices = numVertices;
+        graph->adjLists = (AdjList*)malloc(numVertices * sizeof(AdjList));
+        for (int i = 0; i < numVertices; i++) {
+            graph->adjLists[i].edges = (Edge*)malloc(10 * sizeof(Edge));
+            graph->adjLists[i].size = 0;
+            graph->adjLists[i].capacity = 10;
+        }
     }
     return graph;
 }
 
 void addEdge(Graph* graph, int src, int dest, long long weight) {
     if (graph->adjLists[src - 1].size == graph->adjLists[src - 1].capacity) {
-        graph->adjLists[src - 1].capacity *= 2;
-        graph->adjLists[src - 1].edges = (Edge*)realloc(graph->adjLists[src - 1].edges, graph->adjLists[src - 1].capacity * sizeof(Edge));
+        if (graph->numVertices >= SMALL_GRAPH_THRESHOLD) {
+            graph->adjLists[src - 1].capacity *= 2;
+            graph->adjLists[src - 1].edges = (Edge*)realloc(graph->adjLists[src - 1].edges, graph->adjLists[src - 1].capacity * sizeof(Edge));
+        }
     }
     graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].vertex = dest - 1;
     graph->adjLists[src - 1].edges[graph->adjLists[src - 1].size].weight = weight;
     graph->adjLists[src - 1].size++;
 
     if (graph->adjLists[dest - 1].size == graph->adjLists[dest - 1].capacity) {
-        graph->adjLists[dest - 1].capacity *= 2;
-        graph->adjLists[dest - 1].edges = (Edge*)realloc(graph->adjLists[dest - 1].edges, graph->adjLists[dest - 1].capacity * sizeof(Edge));
+        if (graph->numVertices >= SMALL_GRAPH_THRESHOLD) {
+            graph->adjLists[dest - 1].capacity *= 2;
+            graph->adjLists[dest - 1].edges = (Edge*)realloc(graph->adjLists[dest - 1].edges, graph->adjLists[dest - 1].capacity * sizeof(Edge));
+        }
     }
     graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].vertex = src - 1;
     graph->adjLists[dest - 1].edges[graph->adjLists[dest - 1].size].weight = weight;
@@ -176,7 +197,7 @@ int main() {
     res = fgets(buffer, sizeof(buffer), stdin);
     if (res == NULL) {
         // oops
-        return 0; 
+        return 0;
     }
 
     sscanf(buffer, "%d", &M);
@@ -192,30 +213,36 @@ int main() {
         long long weight;
         res = fgets(buffer, sizeof(buffer), stdin);
         if (res == NULL) {
-            for (int k = 0; k < N; k++) {
-                free(graph->adjLists[k].edges);
+            if (N >= SMALL_GRAPH_THRESHOLD) {
+                for (int k = 0; k < N; k++) {
+                    free(graph->adjLists[k].edges);
+                }
+                free(graph->adjLists);
+                free(graph);
             }
-            free(graph->adjLists);
-            free(graph);
-            return 0; 
+            return 0;
         }
         sscanf(buffer, "%d %d %lld", &src, &dest, &weight);
         if (src < 1 || src > N || dest < 1 || dest > N) {
             printf("bad vertex\n");
-            for (int k = 0; k < N; k++) {
-                free(graph->adjLists[k].edges);
+            if (N >= SMALL_GRAPH_THRESHOLD) {
+                for (int k = 0; k < N; k++) {
+                    free(graph->adjLists[k].edges);
+                }
+                free(graph->adjLists);
+                free(graph);
             }
-            free(graph->adjLists);
-            free(graph);
             return 0;
         }
         if (weight < 0 || weight > INT_MAX) {
             printf("bad length\n");
-            for (int k = 0; k < N; k++) {
-                free(graph->adjLists[k].edges);
+            if (N >= SMALL_GRAPH_THRESHOLD) {
+                for (int k = 0; k < N; k++) {
+                    free(graph->adjLists[k].edges);
+                }
+                free(graph->adjLists);
+                free(graph);
             }
-            free(graph->adjLists);
-            free(graph);
             return 0;
         }
         addEdge(graph, src, dest, weight);
@@ -223,10 +250,12 @@ int main() {
 
     dijkstra(graph, S, F);
 
-    for (int i = 0; i < N; i++) {
-        free(graph->adjLists[i].edges);
+    if (N >= SMALL_GRAPH_THRESHOLD) {
+        for (int i = 0; i < N; i++) {
+            free(graph->adjLists[i].edges);
+        }
+        free(graph->adjLists);
+        free(graph);
     }
-    free(graph->adjLists);
-    free(graph);
     return 0;
 }
