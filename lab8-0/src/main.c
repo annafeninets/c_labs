@@ -10,27 +10,32 @@ typedef struct {
     unsigned long long w;
 } Edge;
 
-int parent[MAX_N];
-int rank[MAX_N];
+unsigned parent[MAX_N];
+unsigned rank[MAX_N];
+unsigned component_count;
 
-int find_parent(int i) {
-    if (parent[i] != i)
-        parent[i] = find_parent(parent[i]);
+int find_parent(unsigned i) {
+    if (parent[i] != i) {
+        parent[i] = find_parent(parent[i]);  // Сжатие пути
+    }
     return parent[i];
 }
 
-void union_sets(int x, int y) {
-    int x_root = find_parent(x);
-    int y_root = find_parent(y);
+void union_sets(unsigned x, unsigned y) {
+    unsigned x_root = find_parent(x);
+    unsigned y_root = find_parent(y);
 
-    if (rank[x_root] < rank[y_root])
+    if (x_root == y_root) return;  // Уже в одном множестве
+
+    if (rank[x_root] < rank[y_root]) {
         parent[x_root] = y_root;
-    else if (rank[x_root] > rank[y_root])
+    } else if (rank[x_root] > rank[y_root]) {
         parent[y_root] = x_root;
-    else {
+    } else {
         parent[y_root] = x_root;
         rank[x_root]++;
     }
+    component_count--;  
 }
 
 int compare(const void* a, const void* b) {
@@ -59,8 +64,12 @@ int main() {
     }
 
     Edge* edges = (Edge*)malloc(M * sizeof(Edge));
-    unsigned edge_count = 0;
+    if (!edges) {
+        printf("memory allocation failed\n");
+        return 0;
+    }
 
+    unsigned edge_count = 0;
     for (unsigned i = 0; i < M; i++) {
         unsigned u, v;
         unsigned long long w;
@@ -106,8 +115,15 @@ int main() {
         parent[i] = i;
         rank[i] = 0;
     }
+    component_count = N; 
 
     Edge* mst = (Edge*)malloc((N-1) * sizeof(Edge));
+    if (!mst) {
+        printf("memory allocation failed\n");
+        free(edges);
+        return 0;
+    }
+
     unsigned mst_size = 0;
 
     for (unsigned i = 0; i < edge_count && mst_size < N-1; i++) {
@@ -120,7 +136,8 @@ int main() {
         }
     }
 
-    if (mst_size != N-1) {
+    // Проверка связности графа
+    if (component_count != 1) {
         printf("no spanning tree\n");
     } else {
         for (unsigned i = 0; i < mst_size; i++) {
