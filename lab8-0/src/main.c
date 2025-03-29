@@ -1,5 +1,134 @@
+#include <stdio.h>
 #include <stdlib.h>
+#include <stdint.h>
 
-int main(void) {
-    return EXIT_SUCCESS;
+#define MAX_N 5000
+#define MAX_LENGTH UINT32_MAX
+
+typedef struct {
+    unsigned u, v;
+    unsigned long long w;
+} Edge;
+
+int parent[MAX_N];
+int rank[MAX_N];
+
+int find_parent(int i) {
+    if (parent[i] != i)
+        parent[i] = find_parent(parent[i]);
+    return parent[i];
+}
+
+void union_sets(int x, int y) {
+    int x_root = find_parent(x);
+    int y_root = find_parent(y);
+
+    if (rank[x_root] < rank[y_root])
+        parent[x_root] = y_root;
+    else if (rank[x_root] > rank[y_root])
+        parent[y_root] = x_root;
+    else {
+        parent[y_root] = x_root;
+        rank[x_root]++;
+    }
+}
+
+int compare(const void* a, const void* b) {
+    return ((Edge*)a)->w - ((Edge*)b)->w;
+}
+
+int main() {
+    unsigned N, M;
+
+    if (scanf("%u", &N) != 1) {
+        printf("bad number of lines\n");
+        return 0;
+    }
+    if (N > MAX_N) {
+        printf("bad number of vertices\n");
+        return 0;
+    }
+
+    if (scanf("%u", &M) != 1) {
+        printf("bad number of lines\n");
+        return 0;
+    }
+    if (M > N * (N - 1) / 2) {
+        printf("bad number of edges\n");
+        return 0;
+    }
+
+    Edge* edges = (Edge*)malloc(M * sizeof(Edge));
+    unsigned edge_count = 0;
+
+    for (unsigned i = 0; i < M; i++) {
+        unsigned u, v;
+        unsigned long long w;
+
+        if (scanf("%u %u %llu", &u, &v, &w) != 3) {
+            printf("bad number of lines\n");
+            free(edges);
+            return 0;
+        }
+
+        if (u < 1 || u > N || v < 1 || v > N) {
+            printf("bad vertex\n");
+            free(edges);
+            return 0;
+        }
+
+        if (w > MAX_LENGTH) {
+            printf("bad length\n");
+            free(edges);
+            return 0;
+        }
+
+        edges[edge_count].u = u - 1;
+        edges[edge_count].v = v - 1;
+        edges[edge_count].w = w;
+        edge_count++;
+    }
+
+    if (N == 0 || (N > 1 && edge_count < N - 1)) {
+        printf("no spanning tree\n");
+        free(edges);
+        return 0;
+    }
+
+    if (N == 1) {
+        free(edges);
+        return 0;
+    }
+
+    qsort(edges, edge_count, sizeof(Edge), compare);
+
+    for (unsigned i = 0; i < N; i++) {
+        parent[i] = i;
+        rank[i] = 0;
+    }
+
+    Edge* mst = (Edge*)malloc((N-1) * sizeof(Edge));
+    unsigned mst_size = 0;
+
+    for (unsigned i = 0; i < edge_count && mst_size < N-1; i++) {
+        if (find_parent(edges[i].u) != find_parent(edges[i].v)) {
+            union_sets(edges[i].u, edges[i].v);
+            mst[mst_size].u = edges[i].u + 1;
+            mst[mst_size].v = edges[i].v + 1;
+            mst[mst_size].w = edges[i].w;
+            mst_size++;
+        }
+    }
+
+    if (mst_size != N-1) {
+        printf("no spanning tree\n");
+    } else {
+        for (unsigned i = 0; i < mst_size; i++) {
+            printf("%u %u\n", mst[i].u, mst[i].v);
+        }
+    }
+
+    free(edges);
+    free(mst);
+    return 0;
 }
