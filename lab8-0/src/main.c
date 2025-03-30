@@ -6,12 +6,12 @@
 #define MAX_LENGTH UINT32_MAX
 
 typedef struct {
-    unsigned u, v;
-    unsigned long long w;
+    uint16_t u, v;
+    uint32_t w;
 } Edge;
 
-unsigned parent[MAX_N];
-unsigned rank[MAX_N];
+static uint16_t parent[MAX_N];
+static uint8_t rank[MAX_N];
 unsigned component_count;
 
 int find_parent(unsigned i) {
@@ -35,7 +35,7 @@ void union_sets(unsigned x, unsigned y) {
         parent[y_root] = x_root;
         rank[x_root]++;
     }
-    component_count--;  
+    component_count--;
 }
 
 int compare(const void* a, const void* b) {
@@ -71,10 +71,10 @@ int main() {
 
     unsigned edge_count = 0;
     for (unsigned i = 0; i < M; i++) {
-        unsigned u, v;
+        uint16_t u, v;
         unsigned long long w;
 
-        if (scanf("%u %u %llu", &u, &v, &w) != 3) {
+        if (scanf("%hu %hu %llu", &u, &v, &w) != 3) {
             printf("bad number of lines\n");
             free(edges);
             return 0;
@@ -115,7 +115,7 @@ int main() {
         parent[i] = i;
         rank[i] = 0;
     }
-    component_count = N; 
+    component_count = N;
 
     Edge* mst = (Edge*)malloc((N-1) * sizeof(Edge));
     if (!mst) {
