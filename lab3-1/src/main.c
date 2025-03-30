@@ -1,13 +1,18 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+typedef struct {
+    int low;
+    int high;
+} StackFrame;
+
 void swap(int* a, int* b) {
     int temp = *a;
     *a = *b;
     *b = temp;
 }
 
-void insertionSort(int arr[], int low, int high) {
+void insSort(int arr[], int low, int high) {
     for (int i = low + 1; i <= high; i++) {
         int key = arr[i];
         int j = i - 1;
@@ -40,31 +45,90 @@ int partition(int arr[], int low, int high) {
     int pivot = arr[pivotIdx];
     swap(&arr[pivotIdx], &arr[high]);
 
-    int i = low;
+    int i = low - 1;
     for (int j = low; j < high; j++) {
         if (arr[j] <= pivot) {
-            swap(&arr[i], &arr[j]);
             i++;
+            if (i != j) {
+                swap(&arr[i], &arr[j]);
+            }
         }
     }
-    swap(&arr[i], &arr[high]);
+    i++;
+    if (i != high) {
+        swap(&arr[i], &arr[high]);
+    }
     return i;
 }
 
+void heapify(int arr[], int n, int i) {
+    int largest = i;
+    int left = 2 * i + 1;
+    int right = 2 * i + 2;
+
+    if (left < n && arr[left] > arr[largest]) {
+        largest = left;
+    }
+    if (right < n && arr[right] > arr[largest]) {
+        largest = right;
+    }
+    if (largest != i) {
+        swap(&arr[i], &arr[largest]);
+        heapify(arr, n, largest);
+    }
+}
+
+void heapSort(int arr[], int low, int high) {
+    int n = high - low + 1;
+    for (int i = n / 2 - 1; i >= 0; i--) {
+        heapify(arr + low, n, i);
+    }
+
+    for (int i = n - 1; i > 0; i--) {
+        swap(&arr[low], &arr[low + i]);
+        heapify(arr + low, i, 0);
+    }
+}
+
 void quickSort(int arr[], int low, int high) {
-    while (low < high) {
-        if (high - low <= 10) {
-            insertionSort(arr, low, high);
-            return;
+    StackFrame stack[64];
+    int top = -1;
+    int depthLimit = 2 * __builtin_clz(high - low + 1);
+    int depth = 0;
+
+    stack[++top] = (StackFrame){low, high};
+
+    while (top >= 0) {
+        low = stack[top].low;
+        high = stack[top].high;
+        top--;
+
+        if (high - low <= 16) {
+            insSort(arr, low, high);
+            continue;
+        }
+
+        if (depth++ > depthLimit) {
+            heapSort(arr, low, high);
+            continue;
         }
 
         int pi = partition(arr, low, high);
+
         if (pi - low < high - pi) {
-            quickSort(arr, low, pi - 1);
-            low = pi + 1;
+            if (high > pi + 1) {
+                stack[++top] = (StackFrame){pi + 1, high};
+            }
+            if (pi - 1 > low) {
+                stack[++top] = (StackFrame){low, pi - 1};
+            }
         } else {
-            quickSort(arr, pi + 1, high);
-            high = pi - 1;
+            if (pi - 1 > low) {
+                stack[++top] = (StackFrame){low, pi - 1};
+            }
+            if (high > pi + 1) {
+                stack[++top] = (StackFrame){pi + 1, high};
+            }
         }
     }
 }
