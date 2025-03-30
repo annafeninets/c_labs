@@ -16,7 +16,7 @@ unsigned component_count;
 
 int find_parent(unsigned i) {
     if (parent[i] != i) {
-        parent[i] = find_parent(parent[i]);  // Сжатие пути
+        parent[i] = find_parent(parent[i]);
     }
     return parent[i];
 }
@@ -25,7 +25,7 @@ void union_sets(unsigned x, unsigned y) {
     unsigned x_root = find_parent(x);
     unsigned y_root = find_parent(y);
 
-    if (x_root == y_root) return;  // Уже в одном множестве
+    if (x_root == y_root) return;
 
     if (rank[x_root] < rank[y_root]) {
         parent[x_root] = y_root;
