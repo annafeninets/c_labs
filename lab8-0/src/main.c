@@ -6,6 +6,7 @@
 
 #define MAX_N 5000
 #define MAX_LENGTH UINT32_MAX
+#define M_PI 3.14159265359
 
 typedef struct {
     uint16_t u, v;
