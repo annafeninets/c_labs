@@ -117,7 +117,7 @@ Node *insertUltraFast(Node *root, int key) {
 int computeMaxDepth(Node *root) {
     if (!root) return 0;
 
-    Node *stack[256]; // Увеличен размер стека для безопасности
+    Node *stack[256];
     int depths[256];
     int top = -1;
     int max_depth = 0;
@@ -258,7 +258,6 @@ int main(int argc, char *argv[]) {
         int prev_key = first_key;
         int i;
 
-        // Проверяем последовательность без построения дерева
         for (i = 1; i < n; i++) {
             if (fscanf(in, "%d", &key) != 1) {
                 fprintf(out, "Bad input");
@@ -274,7 +273,6 @@ int main(int argc, char *argv[]) {
         }
 
         if (is_sequential) {
-            // Для последовательных чисел высота = ceil(log2(n+1))
             int h = 0;
             unsigned temp = n;
             while (temp) {
@@ -283,10 +281,21 @@ int main(int argc, char *argv[]) {
             }
             fprintf(out, "%d", h);
         } else {
-            // Перематываем файл назад и строим дерево
             rewind(in);
-            fscanf(in, "%d", &n);
-            fscanf(in, "%d", &first_key);
+            if (fscanf(in, "%d", &n) != 1) {
+                fprintf(out, "Bad input");
+                fflush(out);
+                fclose(in);
+                fclose(out);
+                return 0;
+            }
+            if (fscanf(in, "%d", &first_key) != 1) {
+                fprintf(out, "Bad input");
+                fflush(out);
+                fclose(in);
+                fclose(out);
+                return 0;
+            }
             root = createNode(first_key);
             if (!root) {
                 fprintf(out, "Memory allocation failed");
