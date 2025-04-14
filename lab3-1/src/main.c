@@ -2,7 +2,6 @@
 #include <stdlib.h>
 #include <math.h>
 
-// Структура для стека в нерекурсивной версии (4.1)
 typedef struct {
     int low;
     int high;
@@ -95,7 +94,6 @@ void heapSort(int arr[], int low, int high) {
 void quickSort(int arr[], int low, int high) {
     StackFrame stack[64];
     int top = -1;
-    // Замена __builtin_clz на log2 (4.5)
     int depthLimit = 2 * (int)log2(high - low + 1);
     int depth = 0;
 
