@@ -160,6 +160,26 @@ void freeTree(Node *root) {
     }
 }
 
+void PrintPaths(Node *root, char *path, int path_len) {
+    if (!root) return;
+
+    if (!root->left && !root->right) {
+        path[path_len] = '\0'; 
+        printf("%s %d\n", path, root->key); 
+        return;
+    }
+
+    if (root->left) {
+        path[path_len] = 'L';
+        PrintPaths(root->left, path, path_len + 1);
+    }
+
+    if (root->right) {
+        path[path_len] = 'R';
+        PrintPaths(root->right, path, path_len + 1);
+    }
+}
+
 int main(int argc, char *argv[]) {
     const char *inputFile = argc > 1 ? argv[1] : "in.txt";
     const char *outputFile = argc > 2 ? argv[2] : "out.txt";
@@ -244,6 +264,8 @@ int main(int argc, char *argv[]) {
         } else {
             fprintf(out, "%d", HEIGHT(root));
         }
+        char path[256] = {0}; 
+        PrintPaths(root, path, 0);
     } else {
         int first_key, key;
         if (fscanf(in, "%d", &first_key) != 1) {
@@ -325,6 +347,9 @@ int main(int argc, char *argv[]) {
                 }
             }
             fprintf(out, "%d", computeMaxDepth(root));
+            
+            char path[256] = {0}; 
+            PrintPaths(root, path, 0);
         }
     }
 
