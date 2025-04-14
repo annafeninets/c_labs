@@ -1,6 +1,9 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#define MAX(a,b) (((a)>(b))?(a):(b))
+#define HEIGHT(n) ((n) ? (n)->height : 0)
+
 
 typedef struct Node {
     int key;
@@ -8,9 +11,6 @@ typedef struct Node {
     struct Node *left;
     struct Node *right;
 } Node;
-
-#define MAX(a,b) (((a)>(b))?(a):(b))
-#define HEIGHT(n) ((n) ? (n)->height : 0)
 
 Node *createNode(int key) {
     Node *node = malloc(sizeof(Node));
@@ -183,29 +183,35 @@ void PrintPaths(Node *root, char *path, int path_len) {
 void InOrderTraversal(Node *root) {
     if (!root) return;
 
-    InOrderTraversal(root->left);    
-    printf("%d\n", root->key);      
-    InOrderTraversal(root->right);   
+    InOrderTraversal(root->left);
+    printf("%d\n", root->key);
+    InOrderTraversal(root->right);
 }
 
 int main(int argc, char *argv[]) {
     const char *inputFile = "in.txt";
     const char *outputFile = "out.txt";
-    int use_traversal = 0; 
-
+    int use_traversal = 0;
+    int file_args_found = 0;
     for (int i = 1; i < argc; i++) {
         if (strcmp(argv[i], "-t") == 0) {
             use_traversal = 1;
-        } else if (i + 1 < argc && inputFile == NULL) {
+        } else if (file_args_found == 0) {
             inputFile = argv[i];
-        } else if (outputFile == NULL) {
+            file_args_found = 1;
+        } else if (file_args_found == 1) {
             outputFile = argv[i];
+            file_args_found = 2;
         }
     }
+
+    printf("Debug: argc=%d, use_traversal=%d, inputFile=%s, outputFile=%s\n",
+           argc, use_traversal, inputFile, outputFile);
 
     FILE *in = fopen(inputFile, "r");
     FILE *out = fopen(outputFile, "w");
     if (!in || !out) {
+        printf("Debug: Failed to open files: in=%p, out=%p\n", (void*)in, (void*)out);
         if (in) fclose(in);
         if (out) fclose(out);
         return 1;
@@ -364,7 +370,7 @@ int main(int argc, char *argv[]) {
                     return 0;
                 }
                 root = insertUltraFast(root, key);
-                if (!root && i > 0) {
+                if (!root || i > 0) {
                     fprintf(out, "Memory allocation failed");
                     fflush(out);
                     freeTree(root);
