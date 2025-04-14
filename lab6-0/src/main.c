@@ -164,8 +164,8 @@ void PrintPaths(Node *root, char *path, int path_len) {
     if (!root) return;
 
     if (!root->left && !root->right) {
-        path[path_len] = '\0'; 
-        printf("%s %d\n", path, root->key); 
+        path[path_len] = '\0';
+        printf("%s %d\n", path, root->key);
         return;
     }
 
@@ -180,9 +180,28 @@ void PrintPaths(Node *root, char *path, int path_len) {
     }
 }
 
+void InOrderTraversal(Node *root) {
+    if (!root) return;
+
+    InOrderTraversal(root->left);    
+    printf("%d\n", root->key);      
+    InOrderTraversal(root->right);   
+}
+
 int main(int argc, char *argv[]) {
-    const char *inputFile = argc > 1 ? argv[1] : "in.txt";
-    const char *outputFile = argc > 2 ? argv[2] : "out.txt";
+    const char *inputFile = "in.txt";
+    const char *outputFile = "out.txt";
+    int use_traversal = 0; 
+
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "-t") == 0) {
+            use_traversal = 1;
+        } else if (i + 1 < argc && inputFile == NULL) {
+            inputFile = argv[i];
+        } else if (outputFile == NULL) {
+            outputFile = argv[i];
+        }
+    }
 
     FILE *in = fopen(inputFile, "r");
     FILE *out = fopen(outputFile, "w");
@@ -264,8 +283,11 @@ int main(int argc, char *argv[]) {
         } else {
             fprintf(out, "%d", HEIGHT(root));
         }
-        char path[256] = {0}; 
+        char path[256] = {0};
         PrintPaths(root, path, 0);
+        if (use_traversal) {
+            InOrderTraversal(root);
+        }
     } else {
         int first_key, key;
         if (fscanf(in, "%d", &first_key) != 1) {
@@ -302,6 +324,11 @@ int main(int argc, char *argv[]) {
                 temp >>= 1;
             }
             fprintf(out, "%d", h);
+            if (use_traversal) {
+                for (int j = first_key; j < first_key + n; j++) {
+                    printf("%d\n", j);
+                }
+            }
         } else {
             rewind(in);
             if (fscanf(in, "%d", &n) != 1) {
@@ -347,9 +374,11 @@ int main(int argc, char *argv[]) {
                 }
             }
             fprintf(out, "%d", computeMaxDepth(root));
-            
-            char path[256] = {0}; 
+            char path[256] = {0};
             PrintPaths(root, path, 0);
+            if (use_traversal) {
+                InOrderTraversal(root);
+            }
         }
     }
 
