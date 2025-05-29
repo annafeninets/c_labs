@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 #define MAX_SIZE 256
-#define BLOCK_SIZE 65536
+#define BLOCK_SIZE 8192
 
 // Error codes
 #define ERR_OK 0
