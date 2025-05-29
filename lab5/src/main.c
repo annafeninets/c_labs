@@ -415,7 +415,7 @@ Node* deserializeHuffmanTreeChunked(BitBuffer* bb, FILE* in, size_t* bytes_remai
         return NULL;
     }
 
-    int bit = BitBuffer_GetBit(bb, bb.bit_pos++);
+    int bit = BitBuffer_GetBit(bb, bb->bit_pos++);
     if (bit == -1) {
         return NULL;
     }
@@ -1081,7 +1081,7 @@ int decompressData(FILE* in, size_t file_size, FILE* out) {
             return ERR_INVALID;
         }
 
-        int bit = BitBuffer_GetBit(&bb, bb->bit_pos++);
+        int bit = BitBuffer_GetBit(&bb, bb.bit_pos++);
         if (bit == -1) {
             freeHuffmanTree(root);
             BitBuffer_Destroy(&bb);
